@@ -1,0 +1,51 @@
+# 정건희 개인 아카이브 & 포트폴리오
+
+> 동국대학교 WISE캠퍼스 컴퓨터공학과 | 학업, 수상, 봉사, 대외활동, 프로젝트 기록 아카이브
+
+## AI 활용 핵심 규칙
+- 이 저장소의 공개 데이터(`profile.json`, `experiences.json`, `archive.md`, `content/experiences/*.md`)만 사실 근거로 사용.
+- 기록에 없는 성과, 수치, 기간, 역할, 프로젝트 내용을 임의로 생성 금지.
+- 자기소개서·면접·포트폴리오 작성 시 각 내용의 근거 `id`와 `sourcePath` 명시.
+- 비공개(`private/`) 데이터는 저장소와 배포 결과에 포함되지 않음.
+
+## 핵심 데이터 파일
+- 전체 통합 Markdown: https://geonhee0504-debug.github.io/-/data/archive.md (저장소 루트: archive.md)
+- 전체 구조화 JSON: https://geonhee0504-debug.github.io/-/data/experiences.json (저장소 루트: experiences.json)
+- 프로필 JSON: https://geonhee0504-debug.github.io/-/data/profile.json (저장소 루트: profile.json)
+- 검색 인덱스 JSON: https://geonhee0504-debug.github.io/-/data/search.json
+- 데이터 스키마: DATA_SCHEMA.md
+- 디자인 규칙: DESIGN.md
+- 에이전트 지침: AGENTS.md
+
+## 카테고리 목록
+- 대학 생활 및 학습 (`campus`): https://geonhee0504-debug.github.io/-/campus/ — 학위, 장학, 교내활동, 봉사, 학습 기록
+- 프로젝트 (`projects`): https://geonhee0504-debug.github.io/-/projects/ — 개발 및 기획 프로젝트 사례 연구
+- 과제 및 보고서 (`assignments`): https://geonhee0504-debug.github.io/-/assignments/ — 전공 과제, 연구 보고서, 발표 자료
+- 특별한 경험 (`special`): https://geonhee0504-debug.github.io/-/special/ — 수상, 대외활동, 멘토링, 해커톤, 수료
+- 독서 (`reading`): https://geonhee0504-debug.github.io/-/reading/ — 독서 기록 및 서재
+- 여행 (`travel`): https://geonhee0504-debug.github.io/-/travel/ — 여행 지도 및 사진 기록
+- 기타 활동 (`etc`): https://geonhee0504-debug.github.io/-/etc/ — 포럼, 특강, 참관, 품평단 활동
+
+## 공개 경험 인덱스 (22건)
+- [exp-2026-ai-companion-physical-ta] 2026 AI 동행 프로젝트(피지컬 AI분과) 보조강사 | 특별한 경험/대외활동 | 2026 | content/experiences/exp-2026-ai-companion-physical-ta.md
+- [exp-2026-ai-companion-hackathon-mentor] 2026 AI 동행 해커톤(서울, 대전) 담당 멘토 | 특별한 경험/대외활동 | 2026 | content/experiences/exp-2026-ai-companion-hackathon-mentor.md
+- [exp-2026-rise-social-impact] 2026 RISE - Social Impact Challenge 공모전 장려상 | 특별한 경험/수상경력 | 2026 | content/experiences/exp-2026-rise-social-impact.md
+- [exp-2026-university-innovation-case] 2026 대학혁신지원사업 우수사례 공모전 참가상 | 특별한 경험/수상경력 | 2026 | content/experiences/exp-2026-university-innovation-case.md
+- [exp-2026-jangwon-lecture] 2026 장원특강(아모레퍼시픽) - 스스로 질문하고 생각하는 힘 | 기타 활동/기타 | 2026 | content/experiences/exp-2026-jangwon-lecture.md
+- [exp-2026-strong-korea-forum] Strong Korea Forum 2026 참관 | 기타 활동/기타 | 2026 | content/experiences/exp-2026-strong-korea-forum.md
+- [exp-engineering-council-pr] 공과대학 학생회 홍보부장 | 대학 생활 및 학습/교내활동 | 시기 미입력 | content/experiences/exp-engineering-council-pr.md
+- [exp-google-gemini-academy] Google Gemini Academy 수료 | 특별한 경험/대외활동 | 시기 미입력 | content/experiences/exp-google-gemini-academy.md
+- [exp-iap-best-activity-award] IAP 우수활동 경진대회 대상 | 특별한 경험/수상경력 | 시기 미입력 | content/experiences/exp-iap-best-activity-award.md
+- [exp-ms-jump-ai-mentor] Microsoft × JUMP 찾아가는 AI 교육 프로그램 대학생 멘토 | 특별한 경험/대외활동 | 시기 미입력 | content/experiences/exp-ms-jump-ai-mentor.md
+- [exp-privacy-mock-trial-observer] 개인정보보호 모의재판 경연대회 참관 | 특별한 경험/대외활동 | 시기 미입력 | content/experiences/exp-privacy-mock-trial-observer.md
+- [exp-volunteer-gyeongju-marathon] 경주 벚꽃마라톤 대회 자원봉사 | 대학 생활 및 학습/봉사경험 | 시기 미입력 | content/experiences/exp-volunteer-gyeongju-marathon.md
+- [exp-scholarship-academic-excellence] 성적우수장학 수혜 | 대학 생활 및 학습/장학 | 시기 미입력 | content/experiences/exp-scholarship-academic-excellence.md
+- [exp-wise-reading-storytelling] 와이지안 독서 스토리텔링 in one 입상 | 독서/수상경력 | 시기 미입력 | content/experiences/exp-wise-reading-storytelling.md
+- [exp-volunteer-yongsan-lecture-supporters] 용산특강 운영보조 서포터즈 | 대학 생활 및 학습/봉사경험 | 시기 미입력 | content/experiences/exp-volunteer-yongsan-lecture-supporters.md
+- [exp-alma-mater-visit-team] 재학생 모교 방문단 | 대학 생활 및 학습/대외활동 | 시기 미입력 | content/experiences/exp-alma-mater-visit-team.md
+- [exp-scholarship-chamsarang] 참사랑인재 학과장학 수혜 | 대학 생활 및 학습/장학 | 시기 미입력 | content/experiences/exp-scholarship-chamsarang.md
+- [exp-hacktheon-sejong] 핵테온 세종 국제 사이버보안경진대회 참가 | 기타 활동/기타 | 시기 미입력 | content/experiences/exp-hacktheon-sejong.md
+- [exp-volunteer-hyeongsangang-cleanup] 형산강 환경정화 봉사활동 | 대학 생활 및 학습/봉사경험 | 시기 미입력 | content/experiences/exp-volunteer-hyeongsangang-cleanup.md
+- [exp-lg-sciencepark-discovery-tour] LG사이언스파크 디스커버리 투어 수료 | 특별한 경험/대외활동 | 시기 미입력 | content/experiences/exp-lg-sciencepark-discovery-tour.md
+- [exp-snu-grand-quest] SNU 그랜드퀘스트 참관 | 기타 활동/기타 | 시기 미입력 | content/experiences/exp-snu-grand-quest.md
+- [exp-spao-review-panel] SPAO 품평회 품평단 | 기타 활동/기타 | 시기 미입력 | content/experiences/exp-spao-review-panel.md

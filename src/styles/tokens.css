@@ -1,0 +1,73 @@
+/* ==========================================================================
+   DESIGN TOKENS — Dark Interactive Archive Studio (DESIGN.md)
+   디자인 전체 교체 시 이 파일과 레이아웃만 변경하며 content/ 는 유지
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-base: #0a0c10;
+  --bg-surface: #11151d;
+  --bg-elevated: #171c26;
+  --bg-glass: rgba(10, 12, 16, 0.78);
+
+  --text-primary: #f0f3f7;
+  --text-secondary: #9aa6ba;
+  --text-muted: #68758a;
+
+  --border-subtle: #1f2633;
+  --border-strong: #323d52;
+
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-glow: rgba(59, 130, 246, 0.18);
+
+  --status-active: #10b981;
+  --status-active-soft: rgba(16, 185, 129, 0.14);
+
+  --grid-dot: rgba(148, 163, 184, 0.08);
+  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.36);
+
+  --font-sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Pretendard Variable", "Pretendard", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --nav-height: 64px;
+  --container-max: 1280px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-base: #f7f8fa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef1f6;
+  --bg-glass: rgba(247, 248, 250, 0.82);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --accent-glow: rgba(37, 99, 235, 0.12);
+
+  --status-active: #059669;
+  --status-active-soft: rgba(5, 150, 105, 0.12);
+
+  --grid-dot: rgba(15, 23, 42, 0.06);
+  --shadow-panel: 0 10px 28px rgba(15, 23, 42, 0.06);
+}

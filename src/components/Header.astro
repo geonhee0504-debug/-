@@ -1,0 +1,238 @@
+---
+import { getCategories, getProfile, getSiteConfig, withBase } from '../lib/archive';
+
+const site = getSiteConfig();
+const profile = getProfile();
+const categories = getCategories();
+const currentPath = Astro.url.pathname;
+
+const standardIds = new Set(['campus', 'projects', 'assignments', 'special', 'reading', 'travel', 'etc']);
+const customCategories = categories
+  .filter((c) => !standardIds.has(c.id))
+  .map((c) => ({ label: c.shortLabel || c.label, href: `/category/${c.id}/` }));
+
+const primaryNav = site.primaryNav;
+const moreNav = [...site.secondaryNav, ...customCategories];
+
+function isActive(href: string) {
+  const full = withBase(href);
+  if (href === '/') return currentPath === full || currentPath === full.replace(/\/$/, '');
+  return currentPath.startsWith(full);
+}
+---
+
+<header
+  class="sticky top-0 z-50 border-b backdrop-blur-md"
+  style="background-color: var(--bg-glass); border-color: var(--border-subtle);"
+>
+  <div class="studio-container flex h-16 items-center justify-between gap-3">
+    <a
+      href={withBase('/')}
+      class="flex items-center gap-2.5 font-semibold tracking-tight"
+      aria-label="홈"
+    >
+      <span
+        class="inline-flex h-7 w-7 items-center justify-center rounded-md border font-mono-meta text-xs font-semibold"
+        style="border-color: var(--border-strong); background: var(--bg-surface); color: var(--accent);"
+      >
+        GH
+      </span>
+      <span class="text-sm font-semibold sm:text-base" style="color: var(--text-primary);">
+        {profile.name}
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-1 lg:flex" aria-label="주 메뉴">
+      {primaryNav.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <a
+            href={withBase(item.href)}
+            aria-current={active ? 'page' : undefined}
+            class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+            style={
+              active
+                ? 'background: var(--accent-soft); color: var(--text-primary);'
+                : 'color: var(--text-secondary);'
+            }
+          >
+            {item.label}
+          </a>
+        );
+      })}
+
+      <div class="relative" id="more-menu-wrap">
+        <button
+          type="button"
+          id="more-menu-btn"
+          aria-expanded="false"
+          aria-haspopup="menu"
+          class="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer"
+          style="color: var(--text-secondary);"
+        >
+          더보기
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div
+          id="more-menu-panel"
+          role="menu"
+          hidden
+          class="absolute right-0 mt-2 w-48 rounded-lg border p-1.5 shadow-xl"
+          style="background: var(--bg-surface); border-color: var(--border-strong);"
+        >
+          {moreNav.map((item) => (
+            <a
+              role="menuitem"
+              href={withBase(item.href)}
+              class="block rounded-md px-3 py-2 text-sm transition-colors hover:opacity-100"
+              style={
+                isActive(item.href)
+                  ? 'background: var(--accent-soft); color: var(--text-primary); font-weight: 600;'
+                  : 'color: var(--text-secondary);'
+              }
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-open-search
+        class="inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-medium cursor-pointer transition-colors"
+        style="border-color: var(--border-subtle); background: var(--bg-surface); color: var(--text-secondary);"
+        aria-label="검색 열기"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <span class="hidden sm:inline">검색</span>
+        <kbd
+          class="hidden rounded border px-1.5 py-0.5 font-mono-meta text-[11px] sm:inline"
+          style="border-color: var(--border-strong); color: var(--text-muted);"
+        >
+          Ctrl K
+        </kbd>
+      </button>
+
+      <button
+        type="button"
+        id="theme-toggle"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border cursor-pointer transition-colors"
+        style="border-color: var(--border-subtle); background: var(--bg-surface); color: var(--text-secondary);"
+        aria-label="테마 전환"
+        title="라이트/다크 모드 전환"
+      >
+        <svg id="icon-sun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg id="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="메뉴 열기"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border cursor-pointer lg:hidden"
+        style="border-color: var(--border-subtle); background: var(--bg-surface); color: var(--text-primary);"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-nav-drawer"
+    hidden
+    class="border-t lg:hidden"
+    style="background: var(--bg-surface); border-color: var(--border-subtle);"
+  >
+    <div class="studio-container grid grid-cols-2 gap-1.5 py-4">
+      {[...primaryNav, ...moreNav].map((item) => (
+        <a
+          href={withBase(item.href)}
+          class="rounded-md px-3 py-2.5 text-sm font-medium"
+          style={
+            isActive(item.href)
+              ? 'background: var(--accent-soft); color: var(--text-primary);'
+              : 'color: var(--text-secondary);'
+          }
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</header>
+
+<script>
+  function bindHeaderControls() {
+    const themeBtn = document.getElementById('theme-toggle');
+    const iconSun = document.getElementById('icon-sun');
+    const iconMoon = document.getElementById('icon-moon');
+
+    function syncThemeIcon() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      if (iconSun && iconMoon) {
+        iconSun.classList.toggle('hidden', current !== 'dark');
+        iconMoon.classList.toggle('hidden', current === 'dark');
+      }
+    }
+    syncThemeIcon();
+
+    if (themeBtn && !themeBtn.dataset.bound) {
+      themeBtn.dataset.bound = '1';
+      themeBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('archive-theme', next);
+        syncThemeIcon();
+      });
+    }
+
+    const moreBtn = document.getElementById('more-menu-btn');
+    const morePanel = document.getElementById('more-menu-panel');
+    if (moreBtn && morePanel && !moreBtn.dataset.bound) {
+      moreBtn.dataset.bound = '1';
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = morePanel.hidden;
+        morePanel.hidden = !open;
+        moreBtn.setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', () => {
+        if (!morePanel.hidden) {
+          morePanel.hidden = true;
+          moreBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileDrawer = document.getElementById('mobile-nav-drawer');
+    if (mobileBtn && mobileDrawer && !mobileBtn.dataset.bound) {
+      mobileBtn.dataset.bound = '1';
+      mobileBtn.addEventListener('click', () => {
+        const open = mobileDrawer.hidden;
+        mobileDrawer.hidden = !open;
+        mobileBtn.setAttribute('aria-expanded', String(open));
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', bindHeaderControls);
+</script>

@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  formatPeriod,
+  getCategories,
+  getPublicExperiences,
+  withBase,
+  type CategoryDef,
+} from '../../lib/archive';
+
+export function getStaticPaths() {
+  const categories = getCategories();
+  return categories.map((cat) => ({
+    params: { slug: cat.id },
+    props: { category: cat },
+  }));
+}
+
+interface Props {
+  category: CategoryDef;
+}
+
+const { category } = Astro.props;
+const records = getPublicExperiences().filter((e) => e.category === category.id);
+---
+
+<BaseLayout title={category.label} description={category.description}>
+  <section class="studio-container py-12 md:py-16">
+    <div class="border-b pb-8" style="border-color: var(--border-subtle);">
+      <p class="font-mono-meta text-xs" style="color: var(--accent);">Category · {category.id}</p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-5xl">{category.label}</h1>
+      <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+        {category.description} ({records.length}건)
+      </p>
+    </div>
+
+    {records.length === 0 ? (
+      <div class="studio-panel mt-10 p-10 text-center text-sm" style="color: var(--text-muted);">
+        등록 기록 없음
+      </div>
+    ) : (
+      <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {records.map((item) => (
+          <a href={withBase(`/experience/${item.id}/`)} class="studio-panel-interactive block p-5">
+            <div class="flex items-center justify-between text-xs font-mono-meta" style="color: var(--text-muted);">
+              <span>{item.subcategory || category.shortLabel}</span>
+              <span>{formatPeriod(item.date, item.endDate)}</span>
+            </div>
+            <h2 class="mt-2 text-base font-semibold" style="color: var(--text-primary);">{item.title}</h2>
+            <p class="mt-1.5 text-sm" style="color: var(--text-secondary);">{item.summary}</p>
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>

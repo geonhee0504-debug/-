@@ -1,0 +1,244 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  formatPeriod,
+  getCategoryMap,
+  getPublicExperiences,
+  withBase,
+  type ExperienceRecord,
+} from '../../lib/archive';
+
+export function getStaticPaths() {
+  const experiences = getPublicExperiences();
+  return experiences.map((exp, index) => ({
+    params: { id: exp.id },
+    props: {
+      experience: exp,
+      prev: index > 0 ? experiences[index - 1] : null,
+      next: index < experiences.length - 1 ? experiences[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  experience: ExperienceRecord;
+  prev: ExperienceRecord | null;
+  next: ExperienceRecord | null;
+}
+
+const { experience, prev, next } = Astro.props;
+const catMap = getCategoryMap();
+const cat = catMap.get(experience.category);
+const citeText = `[${experience.id} | ${experience.sourcePath}] ${experience.title}`;
+---
+
+<BaseLayout title={experience.title} description={experience.summary}>
+  <article class="studio-container py-12 md:py-16">
+    <!-- Breadcrumb -->
+    <nav class="mb-6 flex flex-wrap items-center gap-2 text-xs font-mono-meta" style="color: var(--text-muted);" aria-label="경로">
+      <a href={withBase('/archive/')} class="hover:underline">아카이브</a>
+      <span>/</span>
+      <a href={withBase(cat?.route || '/archive/')} class="hover:underline">
+        {cat?.label || experience.category}
+      </a>
+      <span>/</span>
+      <span style="color: var(--text-primary);">{experience.id}</span>
+    </nav>
+
+    <div class="grid gap-10 lg:grid-cols-12">
+      <!-- Left Sticky Meta Sidebar -->
+      <aside class="lg:col-span-4">
+        <div class="studio-panel p-6 lg:sticky lg:top-24">
+          <p class="font-mono-meta text-xs" style="color: var(--accent);">
+            {cat?.label || experience.category}{experience.subcategory ? ` · ${experience.subcategory}` : ''}
+          </p>
+          <h1 class="mt-2 text-2xl font-bold sm:text-3xl">{experience.title}</h1>
+
+          <dl class="mt-6 space-y-3 border-t pt-5 text-sm" style="border-color: var(--border-subtle);">
+            <div class="flex justify-between gap-4">
+              <dt class="shrink-0 whitespace-nowrap" style="color: var(--text-muted);">기간</dt>
+              <dd class="font-mono-meta text-right" style="color: var(--text-primary);">
+                {formatPeriod(experience.date, experience.endDate)}
+              </dd>
+            </div>
+            {experience.organization && (
+              <div class="flex justify-between gap-4">
+                <dt class="shrink-0 whitespace-nowrap" style="color: var(--text-muted);">기관</dt>
+                <dd class="text-right font-medium" style="color: var(--text-primary);">{experience.organization}</dd>
+              </div>
+            )}
+            {experience.role && (
+              <div class="flex justify-between gap-4">
+                <dt class="shrink-0 whitespace-nowrap" style="color: var(--text-muted);">역할</dt>
+                <dd class="text-right font-medium" style="color: var(--text-primary);">{experience.role}</dd>
+              </div>
+            )}
+            {experience.result && (
+              <div class="flex justify-between gap-4">
+                <dt class="shrink-0 whitespace-nowrap" style="color: var(--text-muted);">결과</dt>
+                <dd class="text-right font-semibold" style="color: var(--status-active);">{experience.result}</dd>
+              </div>
+            )}
+            {experience.book && (
+              <div class="flex justify-between gap-4">
+                <dt class="shrink-0 whitespace-nowrap" style="color: var(--text-muted);">도서</dt>
+                <dd class="text-right" style="color: var(--text-primary);">
+                  {experience.book.author || ''}{experience.book.publisher ? ` · ${experience.book.publisher}` : ''}
+                </dd>
+              </div>
+            )}
+            {experience.location && (
+              <div class="flex justify-between gap-4">
+                <dt class="shrink-0 whitespace-nowrap" style="color: var(--text-muted);">지역</dt>
+                <dd class="text-right" style="color: var(--text-primary);">
+                  {experience.location.name}{experience.location.region ? ` (${experience.location.region})` : ''}
+                </dd>
+              </div>
+            )}
+            <div class="flex justify-between gap-4">
+              <dt class="shrink-0 whitespace-nowrap" style="color: var(--text-muted);">기록 ID</dt>
+              <dd class="font-mono-meta text-xs text-right break-all" style="color: var(--text-secondary);">
+                {experience.id}
+              </dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="shrink-0 whitespace-nowrap" style="color: var(--text-muted);">원본 경로</dt>
+              <dd class="font-mono-meta text-xs text-right break-all" style="color: var(--text-secondary);">
+                {experience.sourcePath}
+              </dd>
+            </div>
+          </dl>
+
+          {experience.tags.length > 0 && (
+            <div class="mt-5 flex flex-wrap gap-1.5 border-t pt-4" style="border-color: var(--border-subtle);">
+              {experience.tags.map((tag) => (
+                <a href={withBase(`/search/?tag=${encodeURIComponent(tag)}`)} class="tag-chip">
+                  {tag}
+                </a>
+              ))}
+            </div>
+          )}
+
+          {experience.links.length > 0 && (
+            <div class="mt-5 space-y-2 border-t pt-4" style="border-color: var(--border-subtle);">
+              <p class="font-mono-meta text-xs" style="color: var(--text-muted);">관련 링크</p>
+              {experience.links.map((link) => (
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="btn-secondary w-full justify-between text-xs"
+                >
+                  <span>{link.label}</span>
+                  <span class="font-mono-meta">외부</span>
+                </a>
+              ))}
+            </div>
+          )}
+
+          <div class="mt-5 border-t pt-4" style="border-color: var(--border-subtle);">
+            <button
+              type="button"
+              id="copy-citation-btn"
+              data-cite={citeText}
+              class="btn-secondary w-full text-xs font-mono-meta"
+            >
+              AI 근거 ID·경로 복사
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Case Study Content -->
+      <div class="space-y-8 lg:col-span-8">
+        {experience.coverImage && (
+          <figure class="studio-panel overflow-hidden">
+            <img
+              src={withBase(experience.coverImage)}
+              alt={experience.title}
+              class="max-h-[460px] w-full object-cover"
+              loading="eager"
+              data-anim="parallax"
+            />
+          </figure>
+        )}
+
+        {experience.metrics.length > 0 && (
+          <div class="grid gap-3 sm:grid-cols-3">
+            {experience.metrics.map((metric) => (
+              <div class="studio-panel p-4">
+                <p class="font-mono-meta text-xs" style="color: var(--text-muted);">핵심 지표</p>
+                <p class="mt-1 text-base font-semibold" style="color: var(--text-primary);">{metric}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div class="studio-panel p-6 sm:p-8">
+          <div class="archive-prose" set:html={experience.html || `<p>${experience.summary}</p>`} />
+        </div>
+
+        {experience.images.length > 0 && (
+          <section>
+            <h2 class="mb-4 text-lg font-semibold">사진 기록</h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+              {experience.images.map((img) => (
+                <figure class="studio-panel overflow-hidden">
+                  <img
+                    src={withBase(img.src)}
+                    alt={img.alt || experience.title}
+                    class="h-60 w-full object-cover"
+                    loading="lazy"
+                  />
+                  {img.caption && (
+                    <figcaption class="px-4 py-2.5 text-xs" style="color: var(--text-secondary);">
+                      {img.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Prev / Next Navigation -->
+        <nav class="grid gap-3 pt-4 sm:grid-cols-2" aria-label="이전 및 다음 기록">
+          {prev ? (
+            <a href={withBase(`/experience/${prev.id}/`)} class="studio-panel-interactive p-4">
+              <p class="font-mono-meta text-xs" style="color: var(--text-muted);">이전 기록</p>
+              <p class="mt-1 text-sm font-semibold" style="color: var(--text-primary);">{prev.title}</p>
+            </a>
+          ) : (
+            <div />
+          )}
+          {next && (
+            <a href={withBase(`/experience/${next.id}/`)} class="studio-panel-interactive p-4 sm:text-right">
+              <p class="font-mono-meta text-xs" style="color: var(--text-muted);">다음 기록</p>
+              <p class="mt-1 text-sm font-semibold" style="color: var(--text-primary);">{next.title}</p>
+            </a>
+          )}
+        </nav>
+      </div>
+    </div>
+  </article>
+
+  <script>
+    function bindCitationCopy() {
+      const btn = document.getElementById('copy-citation-btn');
+      if (!btn || btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.cite || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = btn.textContent;
+          btn.textContent = '복사 완료';
+          setTimeout(() => {
+            btn.textContent = orig;
+          }, 1600);
+        } catch {}
+      });
+    }
+    document.addEventListener('astro:page-load', bindCitationCopy);
+  </script>
+</BaseLayout>

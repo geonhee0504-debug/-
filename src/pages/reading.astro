@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatPeriod, getPublicExperiences, withBase } from '../lib/archive';
+
+const readingAll = getPublicExperiences().filter(
+  (e) => e.category === 'reading' || e.tags.includes('독서')
+);
+
+const spineColors = ['#1E3A5F', '#2B4C3F', '#3B2F5C', '#4A342E', '#1F4B5C', '#3A3F51'];
+---
+
+<BaseLayout title="독서">
+  <section class="studio-container py-12 md:py-16">
+    <div class="border-b pb-8" style="border-color: var(--border-subtle);">
+      <p class="font-mono-meta text-xs" style="color: var(--accent);">Library</p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-5xl">독서 서재</h1>
+      <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+        독서 기록, 서평, 독서 관련 수상 ({readingAll.length}건)
+      </p>
+    </div>
+
+    <!-- Bookshelf Visual Rack -->
+    <div class="studio-panel mt-10 p-6 sm:p-8">
+      <div class="mb-5 flex items-center justify-between">
+        <h2 class="text-sm font-mono-meta" style="color: var(--text-muted);">서가 진열</h2>
+        <span class="font-mono-meta text-xs" style="color: var(--text-muted);">{readingAll.length}권·건</span>
+      </div>
+
+      {readingAll.length === 0 ? (
+        <p class="py-12 text-center text-sm" style="color: var(--text-muted);">
+          등록 독서 기록 없음
+        </p>
+      ) : (
+        <div
+          class="flex flex-wrap items-end gap-3 border-b-4 pb-5"
+          style="border-color: var(--border-strong);"
+        >
+          {readingAll.map((item, idx) => {
+            const bg = spineColors[idx % spineColors.length];
+            const height = 170 + (idx % 3) * 20;
+            return (
+              <a
+                href={withBase(`/experience/${item.id}/`)}
+                class="group relative flex w-36 flex-col justify-between rounded-r-md rounded-l-xs border p-3.5 transition-transform hover:-translate-y-2"
+                style={`min-height: ${height}px; background: ${bg}; border-color: rgba(255,255,255,0.14); color: #F8FAFC;`}
+              >
+                <span class="font-mono-meta text-[11px] opacity-75">
+                  {item.book?.status || item.result || '독서'}
+                </span>
+                <div>
+                  <p class="text-sm font-semibold leading-snug">{item.title}</p>
+                  <p class="mt-1 text-[11px] opacity-80">
+                    {item.book?.author || item.organization || formatPeriod(item.date)}
+                  </p>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
+
+    <!-- Detailed Reading Notes List -->
+    <div class="mt-8 grid gap-4 md:grid-cols-2">
+      {readingAll.map((item) => (
+        <a href={withBase(`/experience/${item.id}/`)} class="studio-panel-interactive block p-6">
+          <div class="flex items-center justify-between text-xs font-mono-meta" style="color: var(--text-muted);">
+            <span>{item.book?.author || item.subcategory || '독서'}</span>
+            <span>{formatPeriod(item.date, item.endDate)}</span>
+          </div>
+          <h3 class="mt-2 text-lg font-semibold" style="color: var(--text-primary);">{item.title}</h3>
+          <p class="mt-1.5 text-sm" style="color: var(--text-secondary);">{item.summary}</p>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {item.result && (
+              <span class="tag-chip" style="border-color: var(--status-active); color: var(--status-active);">
+                {item.result}
+              </span>
+            )}
+            {item.tags.map((t) => (
+              <span class="tag-chip">{t}</span>
+            ))}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

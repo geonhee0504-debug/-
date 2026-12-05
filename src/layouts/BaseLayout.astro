@@ -1,0 +1,87 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import { getSiteConfig, withBase } from '../lib/archive';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const site = getSiteConfig();
+const { title, description } = Astro.props;
+const pageTitle = title ? `${title} — ${site.siteTitle}` : site.siteTitle;
+const pageDesc = description || site.siteDescription;
+const defaultTheme = site.defaultTheme || 'dark';
+---
+
+<!doctype html>
+<html lang="ko" data-theme={defaultTheme}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={pageDesc} />
+    <title>{pageTitle}</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0C10'/%3E%3Crect x='6' y='6' width='20' height='20' rx='4' fill='none' stroke='%233B82F6' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23F0F3F7'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+    <script is:inline define:vars={{ defaultTheme }}>
+      (function () {
+        function applyTheme() {
+          const saved = localStorage.getItem('archive-theme');
+          const theme = saved === 'light' || saved === 'dark' ? saved : defaultTheme;
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+        applyTheme();
+        document.addEventListener('astro:after-swap', applyTheme);
+      })();
+    </script>
+  </head>
+  <body class="studio-grid-bg flex min-h-screen flex-col">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:rounded-md focus:px-4 focus:py-2 focus:font-semibold"
+      style="background: var(--accent); color: var(--accent-ink);"
+    >
+      본문 이동
+    </a>
+
+    <Header />
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+    <CommandPalette searchUrl={withBase('/data/search.json')} basePath={withBase('/')} />
+
+    <script>
+      import { initStudioMotion, cleanupMotion } from '../animations/motion';
+
+      document.addEventListener('astro:before-swap', () => {
+        cleanupMotion();
+      });
+
+      document.addEventListener('astro:page-load', () => {
+        initStudioMotion();
+      });
+    </script>
+  </body>
+</html>

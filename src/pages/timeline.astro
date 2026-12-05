@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  formatPeriod,
+  getCategories,
+  getCategoryMap,
+  getPublicExperiences,
+  withBase,
+} from '../lib/archive';
+
+const categories = getCategories();
+const catMap = getCategoryMap();
+const experiences = getPublicExperiences();
+
+// Group by year (YYYY) or '시기 미입력'
+const groupsMap = new Map<string, typeof experiences>();
+for (const exp of experiences) {
+  const year = exp.date ? exp.date.slice(0, 4) : '시기 미입력';
+  const arr = groupsMap.get(year) || [];
+  arr.push(exp);
+  groupsMap.set(year, arr);
+}
+const groups = [...groupsMap.entries()].sort((a, b) => {
+  if (a[0] === '시기 미입력') return 1;
+  if (b[0] === '시기 미입력') return -1;
+  return b[0].localeCompare(a[0]);
+});
+---
+
+<BaseLayout title="전체 활동 타임라인">
+  <section class="studio-container py-12 md:py-16">
+    <div class="border-b pb-8" style="border-color: var(--border-subtle);">
+      <p class="font-mono-meta text-xs" style="color: var(--accent);">Timeline</p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-5xl">전체 활동 타임라인</h1>
+      <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+        연도별 전체 공개 기록 ({experiences.length}건)
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        <button type="button" data-tl-cat="all" data-active="true" class="tag-chip cursor-pointer px-3 py-1.5">
+          전체
+        </button>
+        {categories.map((c) => (
+          <button type="button" data-tl-cat={c.id} data-active="false" class="tag-chip cursor-pointer px-3 py-1.5">
+            {c.shortLabel}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="relative mt-10" data-anim="timeline-wrap">
+      <!-- Vertical scroll progress rail -->
+      <div
+        class="pointer-events-none absolute top-0 bottom-0 left-3 hidden w-px md:block"
+        style="background: var(--border-subtle);"
+        aria-hidden="true"
+      >
+        <div
+          data-anim="timeline-progress"
+          class="h-full w-full"
+          style="background: var(--accent);"
+        />
+      </div>
+
+      <div class="space-y-12 md:pl-10">
+        {groups.map(([year, items]) => (
+          <div class="timeline-year-group grid gap-6 md:grid-cols-12">
+            <div class="md:col-span-3">
+              <div class="md:sticky md:top-24">
+                <span class="font-mono-meta text-2xl font-bold" style="color: var(--text-primary);">
+                  {year}
+                </span>
+                <p class="mt-1 font-mono-meta text-xs" style="color: var(--text-muted);">
+                  {items.length}건
+                </p>
+              </div>
+            </div>
+
+            <ol class="space-y-3 md:col-span-9">
+              {items.map((item) => {
+                const cat = catMap.get(item.category);
+                return (
+                  <li class="tl-item" data-category={item.category}>
+                    <a
+                      href={withBase(`/experience/${item.id}/`)}
+                      class="studio-panel-interactive block p-5"
+                    >
+                      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-meta" style="color: var(--text-muted);">
+                        <span style="color: var(--accent);">
+                          {cat?.shortLabel || item.category}{item.subcategory ? ` · ${item.subcategory}` : ''}
+                        </span>
+                        <span>{formatPeriod(item.date, item.endDate)}</span>
+                      </div>
+                      <h2 class="mt-1.5 text-base font-semibold sm:text-lg" style="color: var(--text-primary);">
+                        {item.title}
+                      </h2>
+                      <p class="mt-1 text-sm" style="color: var(--text-secondary);">{item.summary}</p>
+                      <div class="mt-3 flex flex-wrap gap-1.5">
+                        {item.organization && <span class="tag-chip">{item.organization}</span>}
+                        {item.role && <span class="tag-chip" data-active="true">{item.role}</span>}
+                        {item.result && (
+                          <span class="tag-chip" style="border-color: var(--status-active); color: var(--status-active);">
+                            {item.result}
+                          </span>
+                        )}
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function initTimelineFilter() {
+      const btns = document.querySelectorAll<HTMLElement>('[data-tl-cat]');
+      const items = document.querySelectorAll<HTMLElement>('.tl-item');
+      const groups = document.querySelectorAll<HTMLElement>('.timeline-year-group');
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tlCat || 'all';
+          btns.forEach((b) => (b.dataset.active = String(b === btn)));
+          items.forEach((it) => {
+            it.hidden = target !== 'all' && it.dataset.category !== target;
+          });
+          groups.forEach((g) => {
+            const visibleCount = g.querySelectorAll('.tl-item:not([hidden])').length;
+            g.hidden = visibleCount === 0;
+          });
+        });
+      });
+    }
+    document.addEventListener('astro:page-load', initTimelineFilter);
+  </script>
+</BaseLayout>

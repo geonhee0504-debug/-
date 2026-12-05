@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>정건희 개인 아카이브 관리 프로그램</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0c10;
+        --surface: #11151d;
+        --elev: #171c26;
+        --text: #f0f3f7;
+        --sub: #94a0b4;
+        --muted: #647084;
+        --border: #202736;
+        --border-hi: #323d52;
+        --accent: #3b82f6;
+        --accent-soft: rgba(59, 130, 246, 0.16);
+        --ok: #10b981;
+        --warn: #f59e0b;
+        --danger: #ef4444;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Pretendard Variable", "Malgun Gothic", system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      button, input, select, textarea {
+        font: inherit;
+        color: inherit;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 20px;
+        background: rgba(10, 12, 16, 0.9);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+      .badge {
+        display: inline-flex; align-items: center; padding: 2px 8px;
+        border-radius: 999px; font-size: 11px; font-weight: 600;
+        border: 1px solid var(--border-hi); background: var(--elev); color: var(--sub);
+        flex-shrink: 0; white-space: nowrap;
+      }
+      .badge.public { border-color: var(--ok); color: var(--ok); }
+      .badge.private { border-color: var(--warn); color: var(--warn); }
+      .badge.draft { border-color: var(--muted); color: var(--muted); }
+      nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+      .tab-btn {
+        padding: 7px 13px; border-radius: 8px; border: 1px solid transparent;
+        background: transparent; color: var(--sub); cursor: pointer; font-weight: 500;
+      }
+      .tab-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-hi);
+        background: var(--elev); color: var(--text); cursor: pointer; font-weight: 500;
+        text-decoration: none;
+      }
+      .btn:hover { border-color: var(--accent); }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .btn.ok { background: var(--ok); border-color: var(--ok); color: #052e16; font-weight: 600; }
+      .btn.danger { border-color: var(--danger); color: var(--danger); background: transparent; }
+      .btn.sm { padding: 5px 10px; font-size: 12px; }
+      main { max-width: 1440px; margin: 0 auto; padding: 20px; }
+      .panel {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 12px; padding: 18px;
+      }
+      .view { display: none; }
+      .view.active { display: block; }
+      .split { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 18px; align-items: start; }
+      @media (max-width: 960px) { .split { grid-template-columns: 1fr; } }
+      .field { margin-bottom: 12px; }
+      .field label { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+      .input, select, textarea {
+        width: 100%; padding: 8px 10px; border-radius: 8px;
+        border: 1px solid var(--border-hi); background: var(--bg); color: var(--text);
+        outline: none;
+      }
+      .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+      .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .rec-list { max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+      .rec-item {
+        padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+        background: var(--bg); cursor: pointer;
+      }
+      .rec-item .row { flex-wrap: nowrap; align-items: flex-start; }
+      .rec-item.active { border-color: var(--accent); background: var(--accent-soft); }
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+      .photo-card {
+        border: 1px solid var(--border-hi); border-radius: 8px; overflow: hidden; background: var(--bg);
+      }
+      .photo-card img { width: 100%; height: 105px; object-fit: cover; display: block; }
+      .photo-card .meta { padding: 8px; font-size: 11px; }
+      #toast {
+        position: fixed; right: 20px; bottom: 20px; z-index: 99;
+        padding: 10px 16px; border-radius: 10px; background: var(--elev);
+        border: 1px solid var(--accent); color: var(--text); display: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      }
+      pre.log {
+        background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+        padding: 12px; font-size: 12px; overflow: auto; max-height: 260px; white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span>아카이브 관리 프로그램</span>
+        <span id="summary-badge" class="badge">로딩 중</span>
+      </div>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="records">기록 관리</button>
+        <button class="tab-btn" data-tab="profile">프로필</button>
+        <button class="tab-btn" data-tab="categories">카테고리·태그</button>
+        <button class="tab-btn" data-tab="io">가져오기·내보내기</button>
+        <button class="tab-btn" data-tab="deploy">미리보기·배포·백업</button>
+      </nav>
+      <div class="row">
+        <button class="btn sm" id="quick-preview-btn">로컬 미리보기</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. Records View -->
+      <section id="view-records" class="view active">
+        <div class="split">
+          <div class="panel">
+            <div class="row">
+              <strong>경험 목록</strong>
+              <button class="btn primary sm" id="new-record-btn">+ 새 기록</button>
+            </div>
+            <div class="field" style="margin-top: 10px;">
+              <input id="rec-search" class="input" type="search" placeholder="제목, 태그, 기관 검색" />
+            </div>
+            <div class="grid2">
+              <select id="rec-filter-vis">
+                <option value="all">공개 범위 전체</option>
+                <option value="public">공개</option>
+                <option value="private">비공개</option>
+                <option value="draft">초안</option>
+              </select>
+              <select id="rec-filter-cat">
+                <option value="all">카테고리 전체</option>
+              </select>
+            </div>
+            <div id="rec-list" class="rec-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="row" style="margin-bottom: 14px;">
+              <strong id="editor-heading">기록 편집</strong>
+              <div class="row">
+                <button class="btn danger sm" id="delete-rec-btn">삭제</button>
+                <button class="btn primary sm" id="save-rec-btn">저장</button>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div class="field">
+                <label>제목 (필수)</label>
+                <input id="f-title" class="input" placeholder="예: 2026 AI 동행 해커톤 담당 멘토" />
+              </div>
+              <div class="field">
+                <label>고유 ID (비우면 자동 생성)</label>
+                <input id="f-id" class="input" placeholder="exp-2026-example" />
+              </div>
+            </div>
+
+            <div class="grid3">
+              <div class="field">
+                <label>카테고리</label>
+                <select id="f-category"></select>
+              </div>
+              <div class="field">
+                <label>세부 분류</label>
+                <input id="f-subcategory" class="input" placeholder="수상경력 / 대외활동 / 봉사경험" />
+              </div>
+              <div class="field">
+                <label>공개 범위</label>
+                <select id="f-visibility">
+                  <option value="public">공개 (웹·AI·GitHub 반영)</option>
+                  <option value="private">비공개 (로컬 전용, 배포 제외)</option>
+                  <option value="draft">초안 (로컬 전용, 배포 제외)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid3">
+              <div class="field">
+                <label>시작 시기 (YYYY / YYYY-MM / YYYY-MM-DD)</label>
+                <input id="f-date" class="input" placeholder="2026-05" />
+              </div>
+              <div class="field">
+                <label>종료 시기</label>
+                <input id="f-endDate" class="input" placeholder="2026-06" />
+              </div>
+              <div class="field">
+                <label>대표 경험 (메인 노출)</label>
+                <label style="display:flex; align-items:center; gap:8px; padding-top:8px; color:var(--text);">
+                  <input id="f-featured" type="checkbox" /> 메인 페이지 대표 경험 지정
+                </label>
+              </div>
+            </div>
+
+            <div class="grid3">
+              <div class="field">
+                <label>주관·소속 기관</label>
+                <input id="f-organization" class="input" />
+              </div>
+              <div class="field">
+                <label>역할</label>
+                <input id="f-role" class="input" />
+              </div>
+              <div class="field">
+                <label>결과·수상·수료</label>
+                <input id="f-result" class="input" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>한 줄 요약</label>
+              <input id="f-summary" class="input" placeholder="명사형 간결 요약" />
+            </div>
+
+            <div class="grid2">
+              <div class="field">
+                <label>태그 (쉼표 구분)</label>
+                <input id="f-tags" class="input" placeholder="AI, 멘토, 해커톤" />
+              </div>
+              <div class="field">
+                <label>핵심 수치·지표 (쉼표 구분, 확인된 사실만)</label>
+                <input id="f-metrics" class="input" placeholder="참여 인원, 시간 등" />
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div class="field">
+                <label>여행 위치 (선택 · 여행 카테고리용: 지역명 | 위도 | 경도)</label>
+                <input id="f-location" class="input" placeholder="경주 | 35.8562 | 129.2247" />
+              </div>
+              <div class="field">
+                <label>도서 정보 (선택 · 독서 카테고리용: 저자 | 출판사 | 상태)</label>
+                <input id="f-book" class="input" placeholder="저자명 | 출판사 | 완독" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>관련 링크 (한 줄에 `이름 | URL` 형식)</label>
+              <textarea id="f-links" rows="2" placeholder="GitHub | https://github.com/..."></textarea>
+            </div>
+
+            <div class="field">
+              <div class="row" style="margin-bottom: 4px;">
+                <label style="margin:0;">본문 (Markdown)</label>
+                <button type="button" class="btn sm" id="insert-template-btn">표준 항목 템플릿 삽입</button>
+              </div>
+              <textarea id="f-body" rows="8" placeholder="## 개요&#10;## 배경&#10;## 역할&#10;## 활동 내용&#10;## 결과&#10;## 배운 점"></textarea>
+            </div>
+
+            <!-- Photo Picker & Public Copy Control -->
+            <div class="panel" style="background: var(--bg); margin-top: 12px;">
+              <div class="row">
+                <div>
+                  <strong>사진 및 첨부 연결</strong>
+                  <p style="margin:2px 0 0; font-size:12px; color:var(--sub);">
+                    원본은 컴퓨터 유지 · 공개 체크된 사진만 웹사이트(public/media)로 복사
+                  </p>
+                </div>
+                <div class="row">
+                  <button type="button" class="btn sm" id="pick-photos-btn">컴퓨터 사진 선택</button>
+                  <button type="button" class="btn sm" id="pick-folder-btn">사진 폴더 탐색</button>
+                </div>
+              </div>
+              <div id="attached-photos" class="photo-grid"></div>
+              <div id="folder-browser" style="display:none; margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
+                <div class="row">
+                  <span style="font-size:12px; color:var(--sub);" id="folder-path-label">폴더 사진</span>
+                  <button type="button" class="btn sm" id="close-folder-btn">탐색기 닫기</button>
+                </div>
+                <div id="folder-photos" class="photo-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Profile View -->
+      <section id="view-profile" class="view">
+        <div class="panel" style="max-width: 860px; margin: 0 auto;">
+          <div class="row" style="margin-bottom: 14px;">
+            <strong>프로필 정보 관리</strong>
+            <button class="btn primary sm" id="save-profile-btn">프로필 저장</button>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>이름</label><input id="p-name" class="input" /></div>
+            <div class="field"><label>영문명</label><input id="p-nameEn" class="input" /></div>
+          </div>
+          <div class="field"><label>소속 · 한 줄 표제</label><input id="p-headline" class="input" /></div>
+          <div class="field"><label>요약</label><input id="p-summary" class="input" /></div>
+          <div class="grid3">
+            <div class="field"><label>학교</label><input id="p-school" class="input" /></div>
+            <div class="field"><label>전공</label><input id="p-major" class="input" /></div>
+            <div class="field"><label>재학 상태</label><input id="p-status" class="input" /></div>
+          </div>
+          <div class="grid3">
+            <div class="field"><label>교내 수상 수</label><input id="p-award-in" type="number" class="input" /></div>
+            <div class="field"><label>교외 수상 수</label><input id="p-award-out" type="number" class="input" /></div>
+            <div class="field"><label>봉사 누적 시간 (H)</label><input id="p-volunteer" type="number" class="input" /></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>인턴경험</label><input id="p-internships" class="input" /></div>
+            <div class="field"><label>해외경험</label><input id="p-overseas" class="input" /></div>
+          </div>
+          <div class="field"><label>장학 목록 (쉼표 구분)</label><input id="p-scholarships" class="input" /></div>
+          <div class="field"><label>교내활동 (쉼표 구분)</label><input id="p-campus" class="input" /></div>
+          <div class="grid2">
+            <div class="field"><label>이메일</label><input id="p-email" class="input" /></div>
+            <div class="field"><label>GitHub URL</label><input id="p-github" class="input" /></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Categories & Tags -->
+      <section id="view-categories" class="view">
+        <div class="split">
+          <div class="panel">
+            <div class="row" style="margin-bottom: 12px;">
+              <strong>카테고리 목록</strong>
+              <button class="btn primary sm" id="save-cats-btn">변경 저장</button>
+            </div>
+            <div id="cat-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div class="panel" style="margin-top:14px; background:var(--bg);">
+              <strong style="font-size:13px;">새 카테고리 추가</strong>
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                <input id="new-cat-id" class="input" placeholder="영문 ID (예: certificates)" />
+                <input id="new-cat-label" class="input" placeholder="표시 이름 (예: 자격증)" />
+                <input id="new-cat-desc" class="input" placeholder="설명" />
+              </div>
+              <button class="btn sm" id="add-cat-btn" style="margin-top:8px;">카테고리 추가</button>
+            </div>
+          </div>
+          <div class="panel">
+            <strong>전체 태그 현황</strong>
+            <div id="tag-summary" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Import & Export -->
+      <section id="view-io" class="view">
+        <div class="grid2">
+          <div class="panel">
+            <strong>Notion Markdown / CSV 가져오기</strong>
+            <p style="font-size:12px; color:var(--sub);">
+              Notion에서 내보낸 .md 또는 .csv 파일 선택 · 사진은 업로드하지 않고 텍스트 기록만 가져옴
+            </p>
+            <div class="grid2">
+              <div class="field">
+                <label>가져오기 기본 공개 범위</label>
+                <select id="imp-vis">
+                  <option value="private">비공개 (검토 후 공개 권장)</option>
+                  <option value="draft">초안</option>
+                  <option value="public">공개</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>기본 카테고리</label>
+                <select id="imp-cat"></select>
+              </div>
+            </div>
+            <button class="btn primary" id="pick-notion-btn">Notion 파일 선택 및 가져오기</button>
+            <pre id="imp-log" class="log" style="margin-top:12px;">대기 중</pre>
+          </div>
+
+          <div class="panel">
+            <strong>Markdown / JSON 내보내기</strong>
+            <p style="font-size:12px; color:var(--sub);">
+              공개 데이터 전용 또는 비공개 포함 로컬 전체 백업 내보내기
+            </p>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+              <a class="btn" href="/api/export/markdown?scope=public">공개 아카이브 Markdown 다운로드 (archive_public.md)</a>
+              <a class="btn" href="/api/export/json?scope=public">공개 아카이브 JSON 다운로드 (experiences_public.json)</a>
+              <a class="btn" href="/api/export/markdown?scope=all">로컬 전체(비공개 포함) Markdown 다운로드</a>
+              <a class="btn" href="/api/export/json?scope=all">로컬 전체(비공개 포함) JSON 다운로드</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Preview, Deploy & Backup -->
+      <section id="view-deploy" class="view">
+        <div class="grid2">
+          <div class="panel">
+            <strong>웹사이트 로컬 미리보기 및 GitHub 배포</strong>
+            <div class="row" style="margin-top:12px;">
+              <button class="btn primary" id="start-preview-btn">로컬 미리보기 열기</button>
+              <button class="btn" id="run-build-btn">정적 빌드 검증</button>
+              <button class="btn" id="refresh-git-btn">Git 상태 새로고침</button>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+              <label>변경 커밋 메시지</label>
+              <input id="deploy-msg" class="input" placeholder="경험 기록 업데이트" />
+            </div>
+            <button class="btn ok" id="deploy-btn">GitHub 반영 및 자동 배포</button>
+            <p style="font-size:12px; color:var(--sub); margin-top:8px;">
+              private/ 비공개 기록·사진 자동 제외 검증 후 main 브랜치 푸시
+            </p>
+            <pre id="deploy-log" class="log" style="margin-top:10px;">상태 확인 대기</pre>
+          </div>
+
+          <div class="panel">
+            <div class="row">
+              <strong>데이터 백업 및 복원</strong>
+              <button class="btn primary sm" id="create-backup-btn">새 ZIP 백업 생성</button>
+            </div>
+            <p style="font-size:12px; color:var(--sub); margin-top:6px;">
+              저장 위치: private/backups/ (공개 저장소 제외)
+            </p>
+            <div id="backup-list" style="display:flex; flex-direction:column; gap:8px; margin-top:12px;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const state = {
+        records: [],
+        categories: [],
+        profile: {},
+        selectedId: null,
+        attachedPhotos: [],
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(el._t);
+        el._t = setTimeout(() => (el.style.display = 'none'), 2600);
+      }
+
+      async function api(url, opts = {}) {
+        const res = await fetch(url, {
+          headers: { 'Content-Type': 'application/json' },
+          ...opts,
+        });
+        return res.json();
+      }
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+          btn.classList.add('active');
+          $('view-' + btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'deploy') {
+            refreshGitStatus();
+            loadBackups();
+          }
+        });
+      });
+
+      function populateCategorySelects() {
+        const opts = state.categories.map((c) => `<option value="${c.id}">${c.label}</option>`).join('');
+        $('f-category').innerHTML = opts;
+        $('imp-cat').innerHTML = opts;
+        $('rec-filter-cat').innerHTML = `<option value="all">카테고리 전체</option>${opts}`;
+      }
+
+      function renderRecordList() {
+        const q = ($('rec-search').value || '').trim().toLowerCase();
+        const vis = $('rec-filter-vis').value;
+        const cat = $('rec-filter-cat').value;
+
+        const filtered = state.records.filter((r) => {
+          if (vis !== 'all' && r.visibility !== vis) return false;
+          if (cat !== 'all' && r.category !== cat) return false;
+          if (q) {
+            const hay = [r.title, r.summary, r.organization, r.role, ...(r.tags || [])].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const pubCnt = state.records.filter((r) => r.visibility === 'public').length;
+        const privCnt = state.records.length - pubCnt;
+        $('summary-badge').textContent = `공개 ${pubCnt} · 비공개 ${privCnt}`;
+
+        $('rec-list').innerHTML = filtered
+          .map(
+            (r) => `
+          <div class="rec-item ${r.id === state.selectedId ? 'active' : ''}" data-rec-id="${r.id}">
+            <div class="row">
+              <strong style="font-size:13px;">${r.featured ? '★ ' : ''}${r.title}</strong>
+              <span class="badge ${r.visibility}">${r.visibility === 'public' ? '공개' : r.visibility === 'draft' ? '초안' : '비공개'}</span>
+            </div>
+            <div style="font-size:11px; color:var(--sub); margin-top:4px;">
+              ${r.category}${r.subcategory ? ' · ' + r.subcategory : ''} · ${r.date || '시기 미입력'}
+            </div>
+          </div>
+        `
+          )
+          .join('');
+
+        document.querySelectorAll('[data-rec-id]').forEach((el) => {
+          el.addEventListener('click', () => loadRecordIntoEditor(el.dataset.recId));
+        });
+      }
+
+      function renderAttachedPhotos() {
+        const wrap = $('attached-photos');
+        if (!state.attachedPhotos.length) {
+          wrap.innerHTML = `<p style="font-size:12px; color:var(--muted); margin:4px 0;">연결된 사진 없음</p>`;
+          return;
+        }
+        wrap.innerHTML = state.attachedPhotos
+          .map((p, idx) => {
+            const imgUrl = p.originalPath
+              ? `/api/local-image?path=${encodeURIComponent(p.originalPath)}`
+              : p.src || '';
+            return `
+            <div class="photo-card">
+              <img src="${imgUrl}" alt="" />
+              <div class="meta">
+                <label style="display:flex; align-items:center; gap:5px; margin-bottom:6px; color:var(--text);">
+                  <input type="checkbox" data-photo-pub="${idx}" ${p.public ? 'checked' : ''} /> 웹사이트 공개
+                </label>
+                <input class="input" style="padding:4px 6px; font-size:11px;" placeholder="캡션" data-photo-cap="${idx}" value="${p.caption || ''}" />
+                <button type="button" class="btn danger sm" style="width:100%; margin-top:6px;" data-photo-del="${idx}">제거</button>
+              </div>
+            </div>
+          `;
+          })
+          .join('');
+
+        wrap.querySelectorAll('[data-photo-pub]').forEach((el) => {
+          el.addEventListener('change', () => (state.attachedPhotos[Number(el.dataset.photoPub)].public = el.checked));
+        });
+        wrap.querySelectorAll('[data-photo-cap]').forEach((el) => {
+          el.addEventListener('input', () => (state.attachedPhotos[Number(el.dataset.photoCap)].caption = el.value));
+        });
+        wrap.querySelectorAll('[data-photo-del]').forEach((el) => {
+          el.addEventListener('click', () => {
+            state.attachedPhotos.splice(Number(el.dataset.photoDel), 1);
+            renderAttachedPhotos();
+          });
+        });
+      }
+
+      function loadRecordIntoEditor(id) {
+        const r = state.records.find((x) => x.id === id);
+        if (!r) return;
+        state.selectedId = r.id;
+        $('editor-heading').textContent = `편집: ${r.title}`;
+        $('f-id').value = r.id || '';
+        $('f-title').value = r.title || '';
+        $('f-category').value = r.category || 'etc';
+        $('f-subcategory').value = r.subcategory || '';
+        $('f-visibility').value = r.visibility || 'private';
+        $('f-date').value = r.date || '';
+        $('f-endDate').value = r.endDate || '';
+        $('f-featured').checked = Boolean(r.featured);
+        $('f-organization').value = r.organization || '';
+        $('f-role').value = r.role || '';
+        $('f-result').value = r.result || '';
+        $('f-summary').value = r.summary || '';
+        $('f-tags').value = (r.tags || []).join(', ');
+        $('f-metrics').value = (r.metrics || []).join(', ');
+        $('f-location').value = r.location ? `${r.location.name || ''} | ${r.location.lat ?? ''} | ${r.location.lng ?? ''}` : '';
+        $('f-book').value = r.book ? `${r.book.author || ''} | ${r.book.publisher || ''} | ${r.book.status || ''}` : '';
+        $('f-links').value = (r.links || []).map((l) => `${l.label} | ${l.url}`).join('\n');
+        $('f-body').value = r.body || '';
+        state.attachedPhotos = (r.localImages && r.localImages.length)
+          ? JSON.parse(JSON.stringify(r.localImages))
+          : (r.images || []).map((im) => ({ ...im, public: true, originalPath: '' }));
+        renderAttachedPhotos();
+        renderRecordList();
+      }
+
+      function resetEditorForNew() {
+        state.selectedId = null;
+        $('editor-heading').textContent = '새 경험 등록';
+        ['f-id', 'f-title', 'f-subcategory', 'f-date', 'f-endDate', 'f-organization', 'f-role', 'f-result', 'f-summary', 'f-tags', 'f-metrics', 'f-location', 'f-book', 'f-links', 'f-body'].forEach(
+          (id) => ($(id).value = '')
+        );
+        $('f-category').value = state.categories[0]?.id || 'etc';
+        $('f-visibility').value = 'public';
+        $('f-featured').checked = false;
+        state.attachedPhotos = [];
+        renderAttachedPhotos();
+        renderRecordList();
+      }
+
+      async function saveCurrentRecord() {
+        const title = $('f-title').value.trim();
+        if (!title) return toast('제목 입력 필요');
+
+        let location = null;
+        const locRaw = $('f-location').value.trim();
+        if (locRaw) {
+          const [name, lat, lng] = locRaw.split('|').map((s) => s.trim());
+          location = { name: name || locRaw, lat: lat ? Number(lat) : undefined, lng: lng ? Number(lng) : undefined };
+        }
+
+        let book = null;
+        const bookRaw = $('f-book').value.trim();
+        if (bookRaw) {
+          const [author, publisher, status] = bookRaw.split('|').map((s) => s.trim());
+          book = { author: author || '', publisher: publisher || '', status: status || '' };
+        }
+
+        const links = $('f-links')
+          .value.split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line) => {
+            const [label, url] = line.split('|').map((s) => s.trim());
+            return url ? { label, url } : { label: line, url: line };
+          });
+
+        const payload = {
+          id: $('f-id').value.trim() || undefined,
+          title,
+          category: $('f-category').value,
+          subcategory: $('f-subcategory').value.trim(),
+          visibility: $('f-visibility').value,
+          date: $('f-date').value.trim(),
+          endDate: $('f-endDate').value.trim(),
+          featured: $('f-featured').checked,
+          organization: $('f-organization').value.trim(),
+          role: $('f-role').value.trim(),
+          result: $('f-result').value.trim(),
+          summary: $('f-summary').value.trim() || title,
+          tags: $('f-tags').value.split(',').map((s) => s.trim()).filter(Boolean),
+          metrics: $('f-metrics').value.split(',').map((s) => s.trim()).filter(Boolean),
+          location,
+          book,
+          links,
+          body: $('f-body').value,
+          localImages: state.attachedPhotos,
+        };
+
+        const res = await api('/api/records', { method: 'POST', body: JSON.stringify(payload) });
+        if (res.ok) {
+          await loadAll();
+          loadRecordIntoEditor(res.item.id);
+          toast('저장 및 AI 데이터 갱신 완료');
+        }
+      }
+
+      async function deleteCurrentRecord() {
+        if (!state.selectedId) return;
+        if (!confirm(`"${state.selectedId}" 기록 삭제 확인`)) return;
+        await api(`/api/records/${encodeURIComponent(state.selectedId)}`, { method: 'DELETE' });
+        await loadAll();
+        resetEditorForNew();
+        toast('삭제 완료');
+      }
+
+      // Profile
+      function renderProfile() {
+        const p = state.profile || {};
+        $('p-name').value = p.name || '';
+        $('p-nameEn').value = p.nameEn || '';
+        $('p-headline').value = p.headline || '';
+        $('p-summary').value = p.summary || '';
+        $('p-school').value = p.education?.[0]?.school || '';
+        $('p-major').value = p.education?.[0]?.major || '';
+        $('p-status').value = p.education?.[0]?.status || '';
+        $('p-award-in').value = p.awardsSummary?.internal ?? 0;
+        $('p-award-out').value = p.awardsSummary?.external ?? 0;
+        $('p-volunteer').value = p.volunteerHours ?? 0;
+        $('p-internships').value = p.internships || '';
+        $('p-overseas').value = p.overseas || '';
+        $('p-scholarships').value = (p.scholarships || []).join(', ');
+        $('p-campus').value = (p.campusActivities || []).join(', ');
+        $('p-email').value = p.contact?.email || '';
+        $('p-github').value = p.contact?.github || '';
+      }
+
+      async function saveProfile() {
+        const next = {
+          ...state.profile,
+          name: $('p-name').value.trim(),
+          nameEn: $('p-nameEn').value.trim(),
+          headline: $('p-headline').value.trim(),
+          summary: $('p-summary').value.trim(),
+          education: [{ school: $('p-school').value.trim(), major: $('p-major').value.trim(), status: $('p-status').value.trim(), period: '' }],
+          awardsSummary: { internal: Number($('p-award-in').value || 0), external: Number($('p-award-out').value || 0) },
+          volunteerHours: Number($('p-volunteer').value || 0),
+          internships: $('p-internships').value.trim(),
+          overseas: $('p-overseas').value.trim(),
+          scholarships: $('p-scholarships').value.split(',').map((s) => s.trim()).filter(Boolean),
+          campusActivities: $('p-campus').value.split(',').map((s) => s.trim()).filter(Boolean),
+          contact: { ...(state.profile.contact || {}), email: $('p-email').value.trim(), github: $('p-github').value.trim() },
+        };
+        await api('/api/profile', { method: 'POST', body: JSON.stringify(next) });
+        state.profile = next;
+        toast('프로필 저장 완료');
+      }
+
+      // Categories & Tags
+      function renderCategoriesAndTags() {
+        $('cat-list').innerHTML = state.categories
+          .map(
+            (c, i) => `
+          <div class="row" style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg);">
+            <div>
+              <strong>${c.label}</strong> <span class="badge">${c.id}</span>
+              <div style="font-size:11px; color:var(--sub);">${c.description || ''} (${c.route})</div>
+            </div>
+            <button class="btn danger sm" data-del-cat="${i}">삭제</button>
+          </div>
+        `
+          )
+          .join('');
+
+        document.querySelectorAll('[data-del-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.categories.splice(Number(btn.dataset.delCat), 1);
+            renderCategoriesAndTags();
+            populateCategorySelects();
+          });
+        });
+
+        const tagMap = new Map();
+        state.records.forEach((r) => (r.tags || []).forEach((t) => tagMap.set(t, (tagMap.get(t) || 0) + 1)));
+        $('tag-summary').innerHTML = [...tagMap.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(([t, c]) => `<span class="badge">${t} (${c})</span>`)
+          .join('');
+      }
+
+      async function refreshGitStatus() {
+        const res = await api('/api/git/status');
+        $('deploy-log').textContent = `브랜치: ${res.branch || 'main'}\n변경 파일 (${(res.changes || []).length}건):\n${(res.changes || []).join('\n') || '변경 없음'}`;
+      }
+
+      async function loadBackups() {
+        const res = await api('/api/backups');
+        $('backup-list').innerHTML =
+          (res.items || [])
+            .map(
+              (b) => `
+          <div class="row" style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg);">
+            <div>
+              <strong style="font-size:12px;">${b.filename}</strong>
+              <div style="font-size:11px; color:var(--sub);">${b.modified} · ${(b.size / 1024).toFixed(1)} KB</div>
+            </div>
+            <button class="btn sm" data-restore="${b.filename}">복원</button>
+          </div>
+        `
+            )
+            .join('') || `<p style="font-size:12px; color:var(--muted);">생성된 백업 없음</p>`;
+
+        document.querySelectorAll('[data-restore]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!confirm(`${btn.dataset.restore} 백업 복원 확인`)) return;
+            const r = await api('/api/backups/restore', { method: 'POST', body: JSON.stringify({ filename: btn.dataset.restore }) });
+            if (r.ok) {
+              await loadAll();
+              toast('백업 복원 완료');
+            }
+          });
+        });
+      }
+
+      // Event bindings
+      $('rec-search').addEventListener('input', renderRecordList);
+      $('rec-filter-vis').addEventListener('change', renderRecordList);
+      $('rec-filter-cat').addEventListener('change', renderRecordList);
+      $('new-record-btn').addEventListener('click', resetEditorForNew);
+      $('save-rec-btn').addEventListener('click', saveCurrentRecord);
+      $('delete-rec-btn').addEventListener('click', deleteCurrentRecord);
+      $('save-profile-btn').addEventListener('click', saveProfile);
+      $('insert-template-btn').addEventListener('click', () => {
+        $('f-body').value = `## 개요\n\n## 배경\n\n## 역할\n\n## 활동 내용\n\n## 결과\n\n## 배운 점\n`;
+      });
+
+      $('pick-photos-btn').addEventListener('click', async () => {
+        const res = await api('/api/pick-files', { method: 'POST', body: JSON.stringify({ mode: 'images' }) });
+        (res.files || []).forEach((fp) => {
+          state.attachedPhotos.push({ originalPath: fp, public: true, caption: '', alt: $('f-title').value || '' });
+        });
+        renderAttachedPhotos();
+      });
+
+      $('pick-folder-btn').addEventListener('click', async () => {
+        const res = await api('/api/pick-files', { method: 'POST', body: JSON.stringify({ mode: 'folder' }) });
+        const dir = (res.files || [])[0];
+        if (!dir) return;
+        const photos = await api(`/api/folder-photos?dir=${encodeURIComponent(dir)}`);
+        $('folder-browser').style.display = 'block';
+        $('folder-path-label').textContent = `폴더: ${dir} (${photos.items.length}장)`;
+        $('folder-photos').innerHTML = photos.items
+          .map(
+            (fp) => `
+          <div class="photo-card" style="cursor:pointer;" data-folder-pick="${fp}">
+            <img src="/api/local-image?path=${encodeURIComponent(fp)}" alt="" />
+            <div class="meta">클릭하여 연결</div>
+          </div>
+        `
+          )
+          .join('');
+        document.querySelectorAll('[data-folder-pick]').forEach((el) => {
+          el.addEventListener('click', () => {
+            state.attachedPhotos.push({ originalPath: el.dataset.folderPick, public: true, caption: '', alt: $('f-title').value || '' });
+            renderAttachedPhotos();
+            toast('사진 연결 완료');
+          });
+        });
+      });
+      $('close-folder-btn').addEventListener('click', () => ($('folder-browser').style.display = 'none'));
+
+      $('add-cat-btn').addEventListener('click', () => {
+        const id = $('new-cat-id').value.trim().toLowerCase().replace(/[^a-z0-9\-_]/g, '');
+        const label = $('new-cat-label').value.trim();
+        if (!id || !label) return toast('ID와 표시 이름 입력 필요');
+        state.categories.push({
+          id,
+          label,
+          shortLabel: label,
+          description: $('new-cat-desc').value.trim(),
+          route: `/category/${id}/`,
+          layout: 'index',
+          order: state.categories.length + 1,
+          showInNav: false,
+        });
+        $('new-cat-id').value = '';
+        $('new-cat-label').value = '';
+        $('new-cat-desc').value = '';
+        renderCategoriesAndTags();
+        populateCategorySelects();
+      });
+
+      $('save-cats-btn').addEventListener('click', async () => {
+        await api('/api/categories', { method: 'POST', body: JSON.stringify({ items: state.categories }) });
+        toast('카테고리 저장 완료');
+      });
+
+      $('pick-notion-btn').addEventListener('click', async () => {
+        const picked = await api('/api/pick-files', { method: 'POST', body: JSON.stringify({ mode: 'notion' }) });
+        if (!picked.files?.length) return;
+        const res = await api('/api/import/notion', {
+          method: 'POST',
+          body: JSON.stringify({
+            files: picked.files,
+            visibility: $('imp-vis').value,
+            category: $('imp-cat').value,
+          }),
+        });
+        $('imp-log').textContent = `가져오기 완료: ${res.count}건\n` + (res.items || []).map((i) => `- [${i.visibility}] ${i.title} (${i.id})`).join('\n');
+        await loadAll();
+        toast(`Notion ${res.count}건 가져오기 완료`);
+      });
+
+      const launchPreview = async () => {
+        const res = await api('/api/preview/start', { method: 'POST' });
+        toast(`로컬 미리보기: ${res.url}`);
+      };
+      $('quick-preview-btn').addEventListener('click', launchPreview);
+      $('start-preview-btn').addEventListener('click', launchPreview);
+
+      $('run-build-btn').addEventListener('click', async () => {
+        $('deploy-log').textContent = '정적 빌드 실행 중...';
+        const res = await api('/api/build', { method: 'POST' });
+        $('deploy-log').textContent = (res.ok ? '[빌드 성공]\n' : '[빌드 실패]\n') + (res.stdout || '') + '\n' + (res.stderr || '');
+        toast(res.ok ? '빌드 성공' : '빌드 오류');
+      });
+
+      $('refresh-git-btn').addEventListener('click', refreshGitStatus);
+
+      $('deploy-btn').addEventListener('click', async () => {
+        $('deploy-log').textContent = 'GitHub 배포 진행 중...';
+        const res = await api('/api/git/deploy', {
+          method: 'POST',
+          body: JSON.stringify({ message: $('deploy-msg').value }),
+        });
+        $('deploy-log').textContent = JSON.stringify(res, null, 2);
+        toast(res.ok ? 'GitHub 배포 완료' : '배포 오류 확인 필요');
+      });
+
+      $('create-backup-btn').addEventListener('click', async () => {
+        const res = await api('/api/backups/create', { method: 'POST' });
+        if (res.ok) {
+          await loadBackups();
+          toast(`백업 생성: ${res.backup.filename}`);
+        }
+      });
+
+      async function loadAll() {
+        const [recs, cats, prof] = await Promise.all([api('/api/records'), api('/api/categories'), api('/api/profile')]);
+        state.records = recs.items || [];
+        state.categories = cats.items || [];
+        state.profile = prof || {};
+        populateCategorySelects();
+        renderRecordList();
+        renderProfile();
+        renderCategoriesAndTags();
+        if (!state.selectedId && state.records.length) loadRecordIntoEditor(state.records[0].id);
+      }
+
+      loadAll();
+    </script>
+  </body>
+</html>

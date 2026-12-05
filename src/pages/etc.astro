@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatPeriod, getPublicExperiences, withBase } from '../lib/archive';
+
+const etcRecords = getPublicExperiences().filter((e) => e.category === 'etc');
+---
+
+<BaseLayout title="기타 활동">
+  <section class="studio-container py-12 md:py-16">
+    <div class="border-b pb-8" style="border-color: var(--border-subtle);">
+      <p class="font-mono-meta text-xs" style="color: var(--accent);">Other Activities</p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-5xl">기타 활동</h1>
+      <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+        포럼, 특강, 참관, 경진대회 참가, 품평단 ({etcRecords.length}건)
+      </p>
+    </div>
+
+    <div class="studio-panel mt-8 divide-y overflow-hidden" style="border-color: var(--border-subtle);">
+      {etcRecords.map((item) => (
+        <a
+          href={withBase(`/experience/${item.id}/`)}
+          class="grid gap-3 px-6 py-5 transition-colors md:grid-cols-12 md:items-center"
+          style="border-color: var(--border-subtle);"
+        >
+          <span class="font-mono-meta text-xs md:col-span-2" style="color: var(--text-muted);">
+            {formatPeriod(item.date, item.endDate)}
+          </span>
+          <div class="md:col-span-6">
+            <h2 class="text-base font-semibold" style="color: var(--text-primary);">{item.title}</h2>
+            <p class="mt-1 text-xs" style="color: var(--text-secondary);">{item.summary}</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 md:col-span-4 md:justify-end">
+            {item.organization && <span class="tag-chip">{item.organization}</span>}
+            {item.role && <span class="tag-chip" data-active="true">{item.role}</span>}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

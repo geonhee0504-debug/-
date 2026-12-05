@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatPeriod, getPublicExperiences, withBase } from '../lib/archive';
+
+const travels = getPublicExperiences().filter((e) => e.category === 'travel');
+const pinned = travels.filter((t) => t.location && typeof t.location.lat === 'number' && typeof t.location.lng === 'number');
+
+// Equirectangular projection into SVG viewBox (0..1000 x 0..500)
+function project(lat: number, lng: number) {
+  const x = ((lng + 180) / 360) * 1000;
+  const y = ((90 - lat) / 180) * 500;
+  return { x: Math.max(20, Math.min(980, x)), y: Math.max(20, Math.min(480, y)) };
+}
+---
+
+<BaseLayout title="여행">
+  <section class="studio-container py-12 md:py-16">
+    <div class="border-b pb-8" style="border-color: var(--border-subtle);">
+      <p class="font-mono-meta text-xs" style="color: var(--accent);">Travel Map & Gallery</p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-5xl">여행</h1>
+      <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+        여행 지도 및 사진 기록 ({travels.length}건)
+      </p>
+    </div>
+
+    <!-- Interactive World / Regional Coordinate Map -->
+    <div class="studio-panel mt-8 overflow-hidden p-5 sm:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <p class="font-mono-meta text-xs" style="color: var(--text-muted);">
+          위치 핀 지도 · 좌표 등록 {pinned.length}건
+        </p>
+        <span id="travel-map-status" class="font-mono-meta text-xs" style="color: var(--accent);">
+          {pinned.length > 0 ? '핀 클릭 시 상세 이동' : '여행 위치 좌표 추가 시 지도 핀 자동 표시'}
+        </span>
+      </div>
+
+      <div
+        class="relative overflow-hidden rounded-lg border"
+        style="border-color: var(--border-subtle); background: var(--bg-base);"
+      >
+        <svg viewBox="0 0 1000 500" class="h-auto w-full" role="img" aria-label="여행 위치 지도">
+          <!-- Latitude/Longitude graticule -->
+          {[100, 200, 300, 400].map((y) => (
+            <line x1="0" y1={y} x2="1000" y2={y} stroke="var(--border-subtle)" stroke-width="0.8" />
+          ))}
+          {[125, 250, 375, 500, 625, 750, 875].map((x) => (
+            <line x1={x} y1="0" x2={x} y2="500" stroke="var(--border-subtle)" stroke-width="0.8" />
+          ))}
+          <!-- Simplified world silhouette -->
+          <g fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1">
+            <!-- North America -->
+            <path d="M90,95 L230,75 L295,120 L255,195 L205,220 L175,245 L145,205 L105,155 Z" />
+            <!-- South America -->
+            <path d="M235,255 L310,275 L335,345 L290,445 L255,425 L235,340 Z" />
+            <!-- Europe -->
+            <path d="M455,90 L555,80 L585,125 L540,165 L475,165 L455,130 Z" />
+            <!-- Africa -->
+            <path d="M465,180 L565,180 L605,250 L570,385 L515,400 L480,310 L455,240 Z" />
+            <!-- Asia -->
+            <path d="M565,80 L840,75 L885,145 L835,235 L760,260 L680,255 L615,210 L570,165 Z" />
+            <!-- Korea highlight dot region -->
+            <circle cx="855" cy="147" r="4" fill="var(--border-strong)" />
+            <!-- Oceania -->
+            <path d="M775,320 L880,320 L900,395 L815,405 L770,370 Z" />
+          </g>
+
+          <!-- Dynamic Travel Pins -->
+          {pinned.map((t) => {
+            const pos = project(t.location!.lat!, t.location!.lng!);
+            return (
+              <a href={withBase(`/experience/${t.id}/`)}>
+                <g class="cursor-pointer">
+                  <circle cx={pos.x} cy={pos.y} r="10" fill="var(--accent-soft)" />
+                  <circle cx={pos.x} cy={pos.y} r="4.5" fill="var(--accent)" stroke="var(--bg-base)" stroke-width="1.5" />
+                  <title>{`${t.title} (${t.location?.name || ''})`}</title>
+                </g>
+              </a>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+
+    {travels.length === 0 ? (
+      <div class="studio-panel mt-8 p-10 text-center">
+        <p class="text-base font-semibold" style="color: var(--text-primary);">등록 여행 기록 없음</p>
+        <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+          기록 관리 프로그램에서 카테고리 <code class="font-mono-meta">travel</code>과 위치·사진 등록 시 지도 핀과 갤러리 자동 반영
+        </p>
+      </div>
+    ) : (
+      <div class="mt-8 grid gap-5 md:grid-cols-2">
+        {travels.map((item) => (
+          <a href={withBase(`/experience/${item.id}/`)} class="studio-panel-interactive overflow-hidden">
+            {item.coverImage && (
+              <img
+                src={withBase(item.coverImage)}
+                alt={item.title}
+                class="h-56 w-full object-cover"
+                loading="lazy"
+                data-anim="parallax"
+              />
+            )}
+            <div class="p-5">
+              <div class="flex items-center justify-between text-xs font-mono-meta" style="color: var(--text-muted);">
+                <span>{item.location?.name || '여행'}</span>
+                <span>{formatPeriod(item.date, item.endDate)}</span>
+              </div>
+              <h2 class="mt-1.5 text-lg font-semibold" style="color: var(--text-primary);">{item.title}</h2>
+              <p class="mt-1 text-sm" style="color: var(--text-secondary);">{item.summary}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>

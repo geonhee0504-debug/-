@@ -1,0 +1,34 @@
+{
+  "name": "정건희",
+  "nameEn": "Geonhee Jung",
+  "headline": "동국대학교 WISE캠퍼스 컴퓨터공학과",
+  "summary": "학업, 수상, 봉사, 대외활동, 프로젝트 기록 아카이브",
+  "education": [
+    {
+      "school": "동국대학교 WISE캠퍼스",
+      "major": "컴퓨터공학과",
+      "status": "1학년 재학",
+      "period": ""
+    }
+  ],
+  "scholarships": [
+    "참사랑인재 학과장학",
+    "성적우수장학"
+  ],
+  "languages": [],
+  "awardsSummary": {
+    "internal": 4,
+    "external": 0
+  },
+  "internships": "해당 없음",
+  "overseas": "해당 없음",
+  "volunteerHours": 66,
+  "campusActivities": [
+    "동국대학교 WISE캠퍼스 공과대학 학생회 홍보부장"
+  ],
+  "contact": {
+    "email": "",
+    "github": "https://github.com/geonhee0504-debug",
+    "website": "https://geonhee0504-debug.github.io/-/"
+  }
+}

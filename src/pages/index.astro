@@ -1,0 +1,301 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  formatPeriod,
+  getCategories,
+  getCategoryMap,
+  getProfile,
+  getPublicExperiences,
+  withBase,
+} from '../lib/archive';
+
+const profile = getProfile();
+const categories = getCategories();
+const catMap = getCategoryMap();
+const experiences = getPublicExperiences();
+const featured = experiences.filter((e) => e.featured);
+const awards = experiences.filter((e) => e.subcategory === '수상경력');
+const volunteers = experiences.filter((e) => e.subcategory === '봉사경험');
+const recent = experiences.slice(0, 6);
+
+const catCounts = categories.map((c) => ({
+  ...c,
+  count: experiences.filter((e) => e.category === c.id).length,
+}));
+---
+
+<BaseLayout title="요약">
+  <!-- Hero -->
+  <section class="border-b" style="border-color: var(--border-subtle);">
+    <div class="studio-container py-16 md:py-24">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <div
+            data-anim="hero"
+            class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-mono-meta"
+            style="border-color: var(--border-subtle); background: var(--bg-surface); color: var(--text-secondary);"
+          >
+            <span class="h-2 w-2 rounded-full" style="background: var(--status-active);"></span>
+            <span>공개 아카이브 · {experiences.length}건</span>
+          </div>
+
+          <h1
+            data-anim="hero"
+            class="mt-5 text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl"
+          >
+            {profile.name}
+          </h1>
+
+          <p
+            data-anim="hero"
+            class="mt-4 max-w-2xl text-lg font-medium sm:text-xl"
+            style="color: var(--text-secondary);"
+          >
+            {profile.headline}
+          </p>
+
+          <div data-anim="hero" class="mt-8 flex flex-wrap gap-3">
+            <a href={withBase('/archive/')} class="btn-primary">전체 아카이브</a>
+            <a href={withBase('/timeline/')} class="btn-secondary">타임라인</a>
+            <a href={withBase('/ai-data/')} class="btn-secondary">AI 데이터</a>
+          </div>
+        </div>
+
+        <div data-anim="hero" class="lg:col-span-4">
+          <div class="studio-panel p-5">
+            <p class="text-xs font-mono-meta" style="color: var(--text-muted);">프로필 기본 정보</p>
+            <dl class="mt-3 space-y-2.5 text-sm">
+              {profile.education.map((edu) => (
+                <div class="flex justify-between gap-4 border-b pb-2" style="border-color: var(--border-subtle);">
+                  <dt style="color: var(--text-muted);">학위</dt>
+                  <dd class="text-right font-medium" style="color: var(--text-primary);">
+                    {edu.school} {edu.major} ({edu.status})
+                  </dd>
+                </div>
+              ))}
+              <div class="flex justify-between gap-4 border-b pb-2" style="border-color: var(--border-subtle);">
+                <dt style="color: var(--text-muted);">장학</dt>
+                <dd class="text-right font-medium" style="color: var(--text-primary);">
+                  {profile.scholarships.join(', ')}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b pb-2" style="border-color: var(--border-subtle);">
+                <dt style="color: var(--text-muted);">수상</dt>
+                <dd class="font-mono-meta font-medium" style="color: var(--text-primary);">
+                  교내 {profile.awardsSummary.internal} · 교외 {profile.awardsSummary.external}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt style="color: var(--text-muted);">봉사</dt>
+                <dd class="font-mono-meta font-semibold" style="color: var(--status-active);">
+                  {profile.volunteerHours}H
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Asymmetric Bento Summary -->
+  <section class="studio-container py-14 md:py-18">
+    <div class="mb-6 flex items-end justify-between gap-4">
+      <h2 class="text-2xl font-bold sm:text-3xl">요약</h2>
+      <a href={withBase('/campus/')} class="text-sm font-medium hover:underline" style="color: var(--accent);">
+        대학·학습 상세
+      </a>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-12">
+      <!-- Awards Bento -->
+      <div data-anim="bento" class="studio-panel-interactive p-6 md:col-span-7">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-semibold">수상 경력</h3>
+          <span class="font-mono-meta text-xs" style="color: var(--accent);">
+            교내 {profile.awardsSummary.internal}건
+          </span>
+        </div>
+        <ul class="mt-4 divide-y" style="border-color: var(--border-subtle);">
+          {awards.map((item) => (
+            <li class="py-2.5 first:pt-0 last:pb-0">
+              <a
+                href={withBase(`/experience/${item.id}/`)}
+                class="flex items-center justify-between gap-3 group"
+              >
+                <span class="text-sm font-medium group-hover:underline" style="color: var(--text-primary);">
+                  {item.title}
+                </span>
+                <span
+                  class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                  style="background: var(--accent-soft); color: var(--accent-hover);"
+                >
+                  {item.result}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Volunteer & Campus Bento -->
+      <div data-anim="bento" class="studio-panel-interactive flex flex-col justify-between p-6 md:col-span-5">
+        <div>
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold">봉사 및 교내활동</h3>
+            <span
+              class="font-mono-meta text-sm font-semibold"
+              style="color: var(--status-active);"
+            >
+              {profile.volunteerHours}H
+            </span>
+          </div>
+          <p class="mt-3 text-xs font-mono-meta" style="color: var(--text-muted);">교내활동</p>
+          <ul class="mt-1.5 space-y-1 text-sm font-medium" style="color: var(--text-primary);">
+            {profile.campusActivities.map((act) => (
+              <li>{act}</li>
+            ))}
+          </ul>
+          <p class="mt-4 text-xs font-mono-meta" style="color: var(--text-muted);">봉사 목록</p>
+          <ul class="mt-1.5 space-y-1.5 text-sm" style="color: var(--text-secondary);">
+            {volunteers.map((v) => (
+              <li>
+                <a href={withBase(`/experience/${v.id}/`)} class="hover:underline">
+                  {v.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Category Matrix Bento -->
+      <div data-anim="bento" class="studio-panel-interactive p-6 md:col-span-8">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-semibold">카테고리 인덱스</h3>
+          <a href={withBase('/archive/')} class="text-xs font-mono-meta hover:underline" style="color: var(--text-muted);">
+            전체 {experiences.length}건
+          </a>
+        </div>
+        <div class="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {catCounts.map((c) => (
+            <a
+              href={withBase(c.route)}
+              class="flex items-center justify-between rounded-lg border px-3.5 py-3 transition-colors"
+              style="border-color: var(--border-subtle); background: var(--bg-elevated);"
+            >
+              <span class="text-sm font-medium" style="color: var(--text-primary);">{c.shortLabel}</span>
+              <span class="font-mono-meta text-xs" style="color: var(--text-muted);">{c.count}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- AI Hub Bento -->
+      <div data-anim="bento" class="studio-panel-interactive flex flex-col justify-between p-6 md:col-span-4">
+        <div>
+          <p class="font-mono-meta text-xs" style="color: var(--accent);">AI 데이터 허브</p>
+          <h3 class="mt-2 text-base font-semibold">GPT · Gemini 연동 구조</h3>
+          <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+            자기소개서, 면접 준비, 경험 분석용 구조화 데이터 자동 생성
+          </p>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <a href={withBase('/ai-data/')} class="btn-primary w-full text-sm">AI 데이터 열람</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky Featured Section -->
+  <section class="border-y" style="border-color: var(--border-subtle); background: var(--bg-surface);">
+    <div class="studio-container py-16 md:py-20">
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <div class="lg:sticky lg:top-24">
+            <p class="font-mono-meta text-xs" style="color: var(--accent);">대표 경험</p>
+            <h2 class="mt-2 text-2xl font-bold sm:text-3xl">주요 활동 및 수상</h2>
+            <p class="mt-3 text-sm" style="color: var(--text-secondary);">
+              대표 경험으로 지정된 공개 기록 목록
+            </p>
+            <div class="mt-6">
+              <a href={withBase('/special/')} class="btn-secondary text-sm">특별 경험 전체</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4 lg:col-span-8">
+          {featured.map((item) => {
+            const cat = catMap.get(item.category);
+            return (
+              <a
+                href={withBase(`/experience/${item.id}/`)}
+                class="studio-panel-interactive block p-6"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-meta" style="color: var(--text-muted);">
+                  <span>{cat?.shortLabel || item.category}{item.subcategory ? ` / ${item.subcategory}` : ''}</span>
+                  <span>{formatPeriod(item.date, item.endDate)}</span>
+                </div>
+                <h3 class="mt-2 text-lg font-semibold sm:text-xl" style="color: var(--text-primary);">
+                  {item.title}
+                </h3>
+                <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+                  {item.summary}
+                </p>
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                  {item.role && (
+                    <span class="tag-chip" data-active="true">{item.role}</span>
+                  )}
+                  {item.result && (
+                    <span class="tag-chip" style="border-color: var(--status-active); color: var(--status-active);">
+                      {item.result}
+                    </span>
+                  )}
+                  {item.tags.slice(0, 4).map((t) => (
+                    <span class="tag-chip">{t}</span>
+                  ))}
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Timeline Strip -->
+  <section class="studio-container py-14 md:py-18">
+    <div class="mb-6 flex items-end justify-between gap-4">
+      <h2 class="text-2xl font-bold sm:text-3xl">최근 기록</h2>
+      <a href={withBase('/timeline/')} class="text-sm font-medium hover:underline" style="color: var(--accent);">
+        전체 타임라인
+      </a>
+    </div>
+
+    <div class="studio-panel divide-y overflow-hidden" style="border-color: var(--border-subtle);">
+      {recent.map((item) => {
+        const cat = catMap.get(item.category);
+        return (
+          <a
+            href={withBase(`/experience/${item.id}/`)}
+            class="grid gap-2 px-5 py-4 transition-colors sm:grid-cols-12 sm:items-center hover:opacity-100"
+            style="border-color: var(--border-subtle);"
+          >
+            <span class="font-mono-meta text-xs sm:col-span-2" style="color: var(--text-muted);">
+              {formatPeriod(item.date, item.endDate)}
+            </span>
+            <span class="text-xs font-medium sm:col-span-2" style="color: var(--accent);">
+              {item.subcategory || cat?.shortLabel || item.category}
+            </span>
+            <span class="text-sm font-semibold sm:col-span-5" style="color: var(--text-primary);">
+              {item.title}
+            </span>
+            <span class="truncate text-xs sm:col-span-3 sm:text-right" style="color: var(--text-secondary);">
+              {item.organization || item.result || item.role || '상세 보기'}
+            </span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

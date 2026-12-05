@@ -1,0 +1,72 @@
+[
+  {
+    "id": "campus",
+    "label": "대학 생활 및 학습",
+    "shortLabel": "대학·학습",
+    "description": "학위, 장학, 교내활동, 봉사, 학습 기록",
+    "route": "/campus/",
+    "layout": "campus",
+    "order": 1,
+    "showInNav": true
+  },
+  {
+    "id": "projects",
+    "label": "프로젝트",
+    "shortLabel": "프로젝트",
+    "description": "개발 및 기획 프로젝트 사례 연구",
+    "route": "/projects/",
+    "layout": "case-study",
+    "order": 2,
+    "showInNav": true
+  },
+  {
+    "id": "assignments",
+    "label": "과제 및 보고서",
+    "shortLabel": "과제·보고서",
+    "description": "전공 과제, 연구 보고서, 발표 자료",
+    "route": "/assignments/",
+    "layout": "table",
+    "order": 3,
+    "showInNav": false
+  },
+  {
+    "id": "special",
+    "label": "특별한 경험",
+    "shortLabel": "특별 경험",
+    "description": "수상, 대외활동, 멘토링, 해커톤, 수료",
+    "route": "/special/",
+    "layout": "spotlight",
+    "order": 4,
+    "showInNav": true
+  },
+  {
+    "id": "reading",
+    "label": "독서",
+    "shortLabel": "독서",
+    "description": "독서 기록 및 서재",
+    "route": "/reading/",
+    "layout": "bookshelf",
+    "order": 5,
+    "showInNav": false
+  },
+  {
+    "id": "travel",
+    "label": "여행",
+    "shortLabel": "여행",
+    "description": "여행 지도 및 사진 기록",
+    "route": "/travel/",
+    "layout": "map-gallery",
+    "order": 6,
+    "showInNav": false
+  },
+  {
+    "id": "etc",
+    "label": "기타 활동",
+    "shortLabel": "기타 활동",
+    "description": "포럼, 특강, 참관, 품평단 활동",
+    "route": "/etc/",
+    "layout": "index",
+    "order": 7,
+    "showInNav": false
+  }
+]

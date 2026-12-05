@@ -1,0 +1,249 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCategories, getPublicExperiences, withBase } from '../lib/archive';
+
+const categories = getCategories();
+const experiences = getPublicExperiences();
+
+function safeRead(relPath: string) {
+  const full = path.resolve(process.cwd(), relPath);
+  return fs.existsSync(full) ? fs.readFileSync(full, 'utf-8') : '';
+}
+
+const llmsTxt = safeRead('public/llms.txt');
+const archiveMd = safeRead('public/data/archive.md');
+const experiencesJson = safeRead('public/data/experiences.json');
+const profileJson = safeRead('public/data/profile.json');
+
+const promptResume = `아래 정건희 개인 아카이브 데이터를 바탕으로 지원 직무에 맞는 자기소개서 초안 작성 요청.
+규칙:
+1. 제공된 기록과 수치만 사용, 기록에 없는 성과·기간·역할 임의 생성 금지.
+2. 각 경험 서술 끝에 근거 기록 ID와 파일 경로([id | content/experiences/<id>.md]) 명시.
+3. 부족한 정보는 추정하지 말고 [추가 확인 필요] 목록으로 별도 정리.`;
+
+const promptInterview = `아래 정건희 개인 아카이브 데이터를 바탕으로 면접 예상 질문 10개와 답변 가이드 작성 요청.
+규칙:
+1. 모든 질문은 실제 기록된 활동(수상, 멘토링, 보조강사, 학생회, 봉사 등)에 근거.
+2. 각 질문마다 근거 ID와 파일 경로 표기.
+3. 확인되지 않은 세부 내용은 면접 전 준비 항목으로 분리.`;
+---
+
+<BaseLayout title="AI 데이터 열람 및 내보내기">
+  <section class="studio-container py-12 md:py-16">
+    <div class="border-b pb-8" style="border-color: var(--border-subtle);">
+      <p class="font-mono-meta text-xs" style="color: var(--accent);">AI Data Hub</p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-5xl">AI 데이터 열람 및 내보내기</h1>
+      <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+        공개 승인 데이터만 자동 생성 · GPT·Gemini 자기소개서·면접·포트폴리오 활용 전용
+      </p>
+
+      <div class="mt-6 flex flex-wrap gap-2.5">
+        <a href={withBase('/llms.txt')} download="llms.txt" class="btn-secondary text-xs font-mono-meta">
+          llms.txt 다운로드
+        </a>
+        <a href={withBase('/data/archive.md')} download="archive.md" class="btn-secondary text-xs font-mono-meta">
+          archive.md 다운로드
+        </a>
+        <a href={withBase('/data/experiences.json')} download="experiences.json" class="btn-secondary text-xs font-mono-meta">
+          experiences.json 다운로드
+        </a>
+        <a href={withBase('/data/profile.json')} download="profile.json" class="btn-secondary text-xs font-mono-meta">
+          profile.json 다운로드
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-10 grid gap-8 lg:grid-cols-12">
+      <!-- Left: Filterable Selective Export + Prompts -->
+      <div class="space-y-6 lg:col-span-5">
+        <div class="studio-panel p-6">
+          <h2 class="text-base font-bold">조건별 선택 내보내기</h2>
+          <p class="mt-1 text-xs" style="color: var(--text-secondary);">
+            특정 카테고리·태그 기록만 추출하여 복사 또는 다운로드
+          </p>
+
+          <div class="mt-4 space-y-3">
+            <div>
+              <label for="ai-cat-select" class="block font-mono-meta text-xs" style="color: var(--text-muted);">
+                카테고리
+              </label>
+              <select
+                id="ai-cat-select"
+                class="mt-1.5 h-10 w-full rounded-lg border px-3 text-sm"
+                style="border-color: var(--border-subtle); background: var(--bg-elevated); color: var(--text-primary);"
+              >
+                <option value="all">전체 ({experiences.length}건)</option>
+                {categories.map((c) => (
+                  <option value={c.id}>{c.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label for="ai-keyword-input" class="block font-mono-meta text-xs" style="color: var(--text-muted);">
+                키워드 · 태그 필터
+              </label>
+              <input
+                id="ai-keyword-input"
+                type="text"
+                placeholder="예: AI, 멘토, 수상"
+                class="mt-1.5 h-10 w-full rounded-lg border px-3 text-sm outline-none"
+                style="border-color: var(--border-subtle); background: var(--bg-elevated); color: var(--text-primary);"
+              />
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="button" id="ai-copy-filtered-md" class="btn-primary flex-1 text-xs">
+                필터 Markdown 복사
+              </button>
+              <button type="button" id="ai-copy-filtered-json" class="btn-secondary flex-1 text-xs">
+                필터 JSON 복사
+              </button>
+            </div>
+            <p id="ai-filter-status" class="font-mono-meta text-xs" style="color: var(--status-active);"></p>
+          </div>
+        </div>
+
+        <div class="studio-panel p-6">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">자기소개서 프롬프트</h2>
+            <button type="button" data-copy-text={promptResume} class="tag-chip cursor-pointer">복사</button>
+          </div>
+          <pre
+            class="mt-3 overflow-x-auto rounded-lg border p-3.5 text-xs whitespace-pre-wrap font-mono-meta"
+            style="border-color: var(--border-subtle); background: var(--bg-base); color: var(--text-secondary);"
+          >{promptResume}</pre>
+        </div>
+
+        <div class="studio-panel p-6">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">면접 준비 프롬프트</h2>
+            <button type="button" data-copy-text={promptInterview} class="tag-chip cursor-pointer">복사</button>
+          </div>
+          <pre
+            class="mt-3 overflow-x-auto rounded-lg border p-3.5 text-xs whitespace-pre-wrap font-mono-meta"
+            style="border-color: var(--border-subtle); background: var(--bg-base); color: var(--text-secondary);"
+          >{promptInterview}</pre>
+        </div>
+      </div>
+
+      <!-- Right: Live File Viewer -->
+      <div class="lg:col-span-7">
+        <div class="studio-panel overflow-hidden">
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"
+            style="border-color: var(--border-subtle); background: var(--bg-elevated);"
+          >
+            <div class="flex flex-wrap gap-1.5" role="tablist">
+              <button type="button" data-ai-tab="archive" data-active="true" class="tag-chip cursor-pointer font-mono-meta">
+                archive.md
+              </button>
+              <button type="button" data-ai-tab="llms" data-active="false" class="tag-chip cursor-pointer font-mono-meta">
+                llms.txt
+              </button>
+              <button type="button" data-ai-tab="experiences" data-active="false" class="tag-chip cursor-pointer font-mono-meta">
+                experiences.json
+              </button>
+              <button type="button" data-ai-tab="profile" data-active="false" class="tag-chip cursor-pointer font-mono-meta">
+                profile.json
+              </button>
+            </div>
+            <button type="button" id="ai-copy-current" class="btn-secondary min-h-8 h-8 px-3 text-xs">
+              현재 탭 복사
+            </button>
+          </div>
+
+          <pre
+            id="ai-viewer-pre"
+            class="max-h-[680px] overflow-auto p-5 text-xs leading-relaxed font-mono-meta whitespace-pre-wrap"
+            style="background: var(--bg-base); color: var(--text-secondary);"
+          >{archiveMd}</pre>
+        </div>
+      </div>
+    </div>
+
+    <script
+      id="ai-payload-bundle"
+      type="application/json"
+      set:html={JSON.stringify({ llms: llmsTxt, archive: archiveMd, experiences: experiencesJson, profile: profileJson })}
+    />
+  </section>
+
+  <script>
+    function initAiHub() {
+      const bundleEl = document.getElementById('ai-payload-bundle');
+      const viewer = document.getElementById('ai-viewer-pre');
+      const copyCurrentBtn = document.getElementById('ai-copy-current');
+      const catSelect = document.getElementById('ai-cat-select') as HTMLSelectElement | null;
+      const kwInput = document.getElementById('ai-keyword-input') as HTMLInputElement | null;
+      const copyMdBtn = document.getElementById('ai-copy-filtered-md');
+      const copyJsonBtn = document.getElementById('ai-copy-filtered-json');
+      const statusEl = document.getElementById('ai-filter-status');
+      if (!bundleEl || !viewer) return;
+
+      const bundle = JSON.parse(bundleEl.textContent || '{}');
+      const expObj = JSON.parse(bundle.experiences || '{"items":[]}');
+      let currentKey = 'archive';
+
+      const tabBtns = document.querySelectorAll<HTMLElement>('[data-ai-tab]');
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentKey = btn.dataset.aiTab || 'archive';
+          tabBtns.forEach((b) => (b.dataset.active = String(b === btn)));
+          viewer.textContent = bundle[currentKey] || '';
+        });
+      });
+
+      copyCurrentBtn?.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(bundle[currentKey] || '');
+        const prev = copyCurrentBtn.textContent;
+        copyCurrentBtn.textContent = '복사 완료';
+        setTimeout(() => (copyCurrentBtn.textContent = prev), 1500);
+      });
+
+      document.querySelectorAll<HTMLElement>('[data-copy-text]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(btn.dataset.copyText || '');
+          const prev = btn.textContent;
+          btn.textContent = '완료';
+          setTimeout(() => (btn.textContent = prev), 1400);
+        });
+      });
+
+      function getFiltered() {
+        const cat = catSelect?.value || 'all';
+        const kw = (kwInput?.value || '').trim().toLowerCase();
+        return (expObj.items || []).filter((item: any) => {
+          const matchCat = cat === 'all' || item.category === cat;
+          const hay = [item.title, item.summary, item.organization, item.role, item.result, ...(item.tags || []), item.body]
+            .join(' ')
+            .toLowerCase();
+          const matchKw = !kw || hay.includes(kw);
+          return matchCat && matchKw;
+        });
+      }
+
+      copyMdBtn?.addEventListener('click', async () => {
+        const list = getFiltered();
+        const md = list
+          .map(
+            (e: any) =>
+              `### ${e.title}\n- ID: \`${e.id}\`\n- 파일 경로: \`${e.sourcePath}\`\n- 기간: ${e.date || '시기 미입력'}\n- 기관: ${e.organization || '-'}\n- 역할: ${e.role || '-'}\n- 결과: ${e.result || '-'}\n- 요약: ${e.summary}\n${e.body ? `\n${e.body}\n` : ''}`
+          )
+          .join('\n---\n\n');
+        await navigator.clipboard.writeText(md);
+        if (statusEl) statusEl.textContent = `Markdown 복사 완료 (${list.length}건)`;
+      });
+
+      copyJsonBtn?.addEventListener('click', async () => {
+        const list = getFiltered();
+        await navigator.clipboard.writeText(JSON.stringify({ count: list.length, items: list }, null, 2));
+        if (statusEl) statusEl.textContent = `JSON 복사 완료 (${list.length}건)`;
+      });
+    }
+
+    document.addEventListener('astro:page-load', initAiHub);
+  </script>
+</BaseLayout>

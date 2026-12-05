@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatPeriod, getPublicExperiences, withBase } from '../lib/archive';
+
+const assignments = getPublicExperiences().filter((e) => e.category === 'assignments');
+---
+
+<BaseLayout title="과제 및 보고서">
+  <section class="studio-container py-12 md:py-16">
+    <div class="border-b pb-8" style="border-color: var(--border-subtle);">
+      <p class="font-mono-meta text-xs" style="color: var(--accent);">Assignments & Reports</p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-5xl">과제 및 보고서</h1>
+      <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+        전공 과제, 연구 보고서, 발표 자료 인덱스 ({assignments.length}건)
+      </p>
+    </div>
+
+    {assignments.length === 0 ? (
+      <div class="studio-panel mt-10 p-10 text-center">
+        <p class="text-base font-semibold" style="color: var(--text-primary);">등록 과제·보고서 없음</p>
+        <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+          기록 관리 프로그램에서 카테고리 <code class="font-mono-meta">assignments</code>로 등록 시 구조화 테이블 자동 반영
+        </p>
+      </div>
+    ) : (
+      <div class="studio-panel mt-8 overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b font-mono-meta text-xs" style="border-color: var(--border-subtle); color: var(--text-muted);">
+              <th class="px-5 py-3.5 font-medium">기간</th>
+              <th class="px-5 py-3.5 font-medium">분류</th>
+              <th class="px-5 py-3.5 font-medium">제목</th>
+              <th class="px-5 py-3.5 font-medium">요약</th>
+              <th class="px-5 py-3.5 font-medium text-right">상세</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color: var(--border-subtle);">
+            {assignments.map((item) => (
+              <tr>
+                <td class="px-5 py-4 font-mono-meta text-xs whitespace-nowrap" style="color: var(--text-muted);">
+                  {formatPeriod(item.date, item.endDate)}
+                </td>
+                <td class="px-5 py-4 text-xs whitespace-nowrap" style="color: var(--accent);">
+                  {item.subcategory || '과제'}
+                </td>
+                <td class="px-5 py-4 font-semibold" style="color: var(--text-primary);">
+                  {item.title}
+                </td>
+                <td class="px-5 py-4 text-xs" style="color: var(--text-secondary);">
+                  {item.summary}
+                </td>
+                <td class="px-5 py-4 text-right whitespace-nowrap">
+                  <a href={withBase(`/experience/${item.id}/`)} class="tag-chip">열람</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+</BaseLayout>

@@ -1,0 +1,26 @@
+{
+  "siteTitle": "정건희 아카이브",
+  "siteDescription": "정건희 개인 경험 아카이브 및 포트폴리오",
+  "siteUrl": "https://geonhee0504-debug.github.io",
+  "basePath": "/-",
+  "githubRepo": "https://github.com/geonhee0504-debug/-.git",
+  "defaultTheme": "dark",
+  "designSystem": "dark-interactive-studio",
+  "primaryNav": [
+    { "label": "요약", "href": "/" },
+    { "label": "아카이브", "href": "/archive/" },
+    { "label": "대학·학습", "href": "/campus/" },
+    { "label": "프로젝트", "href": "/projects/" },
+    { "label": "특별 경험", "href": "/special/" },
+    { "label": "타임라인", "href": "/timeline/" },
+    { "label": "AI 데이터", "href": "/ai-data/" }
+  ],
+  "secondaryNav": [
+    { "label": "과제·보고서", "href": "/assignments/" },
+    { "label": "독서", "href": "/reading/" },
+    { "label": "여행", "href": "/travel/" },
+    { "label": "기타 활동", "href": "/etc/" },
+    { "label": "갤러리", "href": "/gallery/" },
+    { "label": "검색", "href": "/search/" }
+  ]
+}

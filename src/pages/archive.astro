@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  formatPeriod,
+  getCategories,
+  getCategoryMap,
+  getPublicExperiences,
+  getTagCounts,
+  withBase,
+} from '../lib/archive';
+
+const categories = getCategories();
+const catMap = getCategoryMap();
+const experiences = getPublicExperiences();
+const tags = getTagCounts(experiences);
+---
+
+<BaseLayout title="전체 경험 아카이브">
+  <section class="studio-container py-12 md:py-16">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b pb-8" style="border-color: var(--border-subtle);">
+      <div>
+        <p class="font-mono-meta text-xs" style="color: var(--accent);">Archive</p>
+        <h1 class="mt-2 text-3xl font-bold sm:text-5xl">전체 경험 아카이브</h1>
+        <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+          공개 기록 {experiences.length}건 · 카테고리·태그·정렬 필터
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select
+          id="archive-sort"
+          aria-label="정렬 기준"
+          class="h-9 rounded-lg border px-3 py-0 text-xs font-medium"
+          style="border-color: var(--border-subtle); background: var(--bg-surface); color: var(--text-primary);"
+        >
+          <option value="date-desc">최신순</option>
+          <option value="date-asc">오래된순</option>
+          <option value="title">이름순</option>
+        </select>
+
+        <div class="inline-flex h-9 items-center rounded-lg border p-0.5" style="border-color: var(--border-subtle); background: var(--bg-surface);">
+          <button
+            type="button"
+            data-view-mode="grid"
+            class="h-full rounded-md px-3 text-xs font-medium cursor-pointer"
+            style="background: var(--accent-soft); color: var(--text-primary);"
+          >
+            그리드
+          </button>
+          <button
+            type="button"
+            data-view-mode="list"
+            class="h-full rounded-md px-3 text-xs font-medium cursor-pointer"
+            style="color: var(--text-secondary);"
+          >
+            목록
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category tabs -->
+    <div class="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="카테고리 필터">
+      <button
+        type="button"
+        data-cat-filter="all"
+        data-active="true"
+        class="tag-chip cursor-pointer px-3.5 py-1.5 text-sm font-medium"
+      >
+        전체 ({experiences.length})
+      </button>
+      {categories.map((c) => {
+        const cnt = experiences.filter((e) => e.category === c.id).length;
+        return (
+          <button
+            type="button"
+            data-cat-filter={c.id}
+            data-active="false"
+            class="tag-chip cursor-pointer px-3.5 py-1.5 text-sm font-medium"
+          >
+            {c.shortLabel} ({cnt})
+          </button>
+        );
+      })}
+    </div>
+
+    <!-- Tag filter strip -->
+    <div class="mt-3 flex flex-wrap items-center gap-1.5">
+      <span class="mr-1 font-mono-meta text-xs" style="color: var(--text-muted);">태그</span>
+      <button type="button" data-tag-filter="all" data-active="true" class="tag-chip cursor-pointer">
+        전체
+      </button>
+      {tags.slice(0, 18).map((t) => (
+        <button type="button" data-tag-filter={t.tag} data-active="false" class="tag-chip cursor-pointer">
+          {t.tag} <span class="font-mono-meta opacity-70">{t.count}</span>
+        </button>
+      ))}
+    </div>
+
+    <p id="archive-result-count" class="mt-6 font-mono-meta text-xs" style="color: var(--text-muted);">
+      표시 중 {experiences.length}건
+    </p>
+
+    <!-- Items container -->
+    <div id="archive-items" class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {experiences.map((item) => {
+        const cat = catMap.get(item.category);
+        return (
+          <a
+            href={withBase(`/experience/${item.id}/`)}
+            class="archive-card studio-panel-interactive flex flex-col justify-between p-5"
+            data-category={item.category}
+            data-tags={item.tags.join(',')}
+            data-date={item.date || '0000'}
+            data-title={item.title}
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs font-mono-meta" style="color: var(--text-muted);">
+                <span>{cat?.shortLabel || item.category}{item.subcategory ? ` · ${item.subcategory}` : ''}</span>
+                <span>{formatPeriod(item.date, item.endDate)}</span>
+              </div>
+              <h2 class="mt-2.5 text-base font-semibold" style="color: var(--text-primary);">
+                {item.title}
+              </h2>
+              <p class="mt-1.5 text-sm line-clamp-2" style="color: var(--text-secondary);">
+                {item.summary}
+              </p>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center gap-1.5 pt-3 border-t" style="border-color: var(--border-subtle);">
+              {item.result && (
+                <span class="tag-chip" style="border-color: var(--status-active); color: var(--status-active);">
+                  {item.result}
+                </span>
+              )}
+              {item.role && <span class="tag-chip" data-active="true">{item.role}</span>}
+              {item.tags.slice(0, 3).map((t) => (
+                <span class="tag-chip">{t}</span>
+              ))}
+            </div>
+          </a>
+        );
+      })}
+    </div>
+
+    <div
+      id="archive-empty"
+      hidden
+      class="studio-panel mt-6 p-12 text-center text-sm"
+      style="color: var(--text-muted);"
+    >
+      조건 일치 기록 없음
+    </div>
+  </section>
+
+  <script>
+    function initArchiveFilter() {
+      const container = document.getElementById('archive-items');
+      const countEl = document.getElementById('archive-result-count');
+      const emptyEl = document.getElementById('archive-empty');
+      const sortEl = document.getElementById('archive-sort') as HTMLSelectElement | null;
+      if (!container || !countEl || !emptyEl) return;
+
+      let activeCat = 'all';
+      let activeTag = 'all';
+
+      const cards = Array.from(container.querySelectorAll<HTMLElement>('.archive-card'));
+
+      function applyFilterAndSort() {
+        const mode = sortEl?.value || 'date-desc';
+        cards.sort((a, b) => {
+          if (mode === 'title') return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'ko');
+          const da = a.dataset.date || '0000';
+          const db = b.dataset.date || '0000';
+          return mode === 'date-asc' ? da.localeCompare(db) : db.localeCompare(da);
+        });
+
+        let visible = 0;
+        for (const card of cards) {
+          const catMatch = activeCat === 'all' || card.dataset.category === activeCat;
+          const cardTags = (card.dataset.tags || '').split(',').filter(Boolean);
+          const tagMatch = activeTag === 'all' || cardTags.includes(activeTag);
+          const show = catMatch && tagMatch;
+          card.hidden = !show;
+          container!.appendChild(card);
+          if (show) visible++;
+        }
+
+        countEl!.textContent = `표시 중 ${visible}건`;
+        emptyEl!.hidden = visible > 0;
+      }
+
+      document.querySelectorAll<HTMLElement>('[data-cat-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.catFilter || 'all';
+          document.querySelectorAll<HTMLElement>('[data-cat-filter]').forEach((b) => {
+            b.dataset.active = String(b === btn);
+          });
+          applyFilterAndSort();
+        });
+      });
+
+      document.querySelectorAll<HTMLElement>('[data-tag-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTag = btn.dataset.tagFilter || 'all';
+          document.querySelectorAll<HTMLElement>('[data-tag-filter]').forEach((b) => {
+            b.dataset.active = String(b === btn);
+          });
+          applyFilterAndSort();
+        });
+      });
+
+      sortEl?.addEventListener('change', applyFilterAndSort);
+
+      document.querySelectorAll<HTMLElement>('[data-view-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const view = btn.dataset.viewMode;
+          document.querySelectorAll<HTMLElement>('[data-view-mode]').forEach((b) => {
+            const isSel = b === btn;
+            b.style.background = isSel ? 'var(--accent-soft)' : 'transparent';
+            b.style.color = isSel ? 'var(--text-primary)' : 'var(--text-secondary)';
+          });
+          if (view === 'list') {
+            container.className = 'mt-4 flex flex-col gap-3';
+          } else {
+            container.className = 'mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3';
+          }
+        });
+      });
+    }
+
+    document.addEventListener('astro:page-load', initArchiveFilter);
+  </script>
+</BaseLayout>

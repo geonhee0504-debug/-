@@ -1,0 +1,25 @@
+{
+  "name": "geonhee-archive-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "generate:data": "node scripts/generate-ai-data.mjs",
+    "dev": "npm run generate:data && astro dev",
+    "build": "npm run generate:data && astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.7.0",
+    "gray-matter": "^4.0.3",
+    "gsap": "^3.12.7",
+    "marked": "^15.0.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.0"
+  }
+}

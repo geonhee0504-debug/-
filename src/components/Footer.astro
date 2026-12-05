@@ -1,0 +1,64 @@
+---
+import { getProfile, getSiteConfig, withBase } from '../lib/archive';
+
+const site = getSiteConfig();
+const profile = getProfile();
+---
+
+<footer
+  class="mt-20 border-t"
+  style="border-color: var(--border-subtle); background-color: var(--bg-surface);"
+>
+  <div class="studio-container py-12">
+    <div class="grid gap-8 md:grid-cols-4">
+      <div class="md:col-span-2">
+        <p class="text-base font-semibold" style="color: var(--text-primary);">
+          {profile.name} 아카이브
+        </p>
+        <p class="mt-1.5 text-sm" style="color: var(--text-secondary);">
+          {profile.headline}
+        </p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a href={withBase('/llms.txt')} class="tag-chip font-mono-meta">llms.txt</a>
+          <a href={withBase('/data/experiences.json')} class="tag-chip font-mono-meta">experiences.json</a>
+          <a href={withBase('/data/archive.md')} class="tag-chip font-mono-meta">archive.md</a>
+          {profile.contact?.github && (
+            <a href={profile.contact.github} target="_blank" rel="noreferrer" class="tag-chip">
+              GitHub
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div>
+        <p class="text-xs font-semibold" style="color: var(--text-muted);">주요 메뉴</p>
+        <ul class="mt-3 space-y-2 text-sm" style="color: var(--text-secondary);">
+          {site.primaryNav.map((item) => (
+            <li>
+              <a href={withBase(item.href)} class="hover:underline">{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <p class="text-xs font-semibold" style="color: var(--text-muted);">세부 분류</p>
+        <ul class="mt-3 space-y-2 text-sm" style="color: var(--text-secondary);">
+          {site.secondaryNav.map((item) => (
+            <li>
+              <a href={withBase(item.href)} class="hover:underline">{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-6 text-xs font-mono-meta"
+      style="border-color: var(--border-subtle); color: var(--text-muted);"
+    >
+      <span>{profile.name} · Personal Archive & Portfolio</span>
+      <span>Public Records Only</span>
+    </div>
+  </div>
+</footer>

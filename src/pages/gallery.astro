@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  getAllGalleryPhotos,
+  getCategories,
+  getCategoryMap,
+  getPublicExperiences,
+  withBase,
+} from '../lib/archive';
+
+const experiences = getPublicExperiences();
+const categories = getCategories();
+const catMap = getCategoryMap();
+const photos = getAllGalleryPhotos(experiences);
+---
+
+<BaseLayout title="사진 갤러리">
+  <section class="studio-container py-12 md:py-16">
+    <div class="border-b pb-8" style="border-color: var(--border-subtle);">
+      <p class="font-mono-meta text-xs" style="color: var(--accent);">Gallery</p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-5xl">사진 갤러리</h1>
+      <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+        공개 승인 사진 모음 ({photos.length}장)
+      </p>
+
+      {photos.length > 0 && (
+        <div class="mt-5 flex flex-wrap gap-2">
+          <button type="button" data-gal-cat="all" data-active="true" class="tag-chip cursor-pointer px-3 py-1.5">
+            전체 ({photos.length})
+          </button>
+          {categories.map((c) => {
+            const cnt = photos.filter((p) => p.category === c.id).length;
+            if (cnt === 0) return null;
+            return (
+              <button type="button" data-gal-cat={c.id} data-active="false" class="tag-chip cursor-pointer px-3 py-1.5">
+                {c.shortLabel} ({cnt})
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+
+    {photos.length === 0 ? (
+      <div class="studio-panel mt-10 p-10 text-center">
+        <p class="text-base font-semibold" style="color: var(--text-primary);">공개 사진 없음</p>
+        <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+          기록 관리 프로그램에서 사진 선택 후 공개 설정 시 갤러리 자동 반영
+        </p>
+      </div>
+    ) : (
+      <div class="mt-8 columns-1 gap-4 space-y-4 sm:columns-2 lg:columns-3">
+        {photos.map((photo, index) => (
+          <figure
+            class="gal-item studio-panel-interactive break-inside-avoid overflow-hidden cursor-pointer"
+            data-category={photo.category}
+            data-lightbox-index={index}
+            data-src={withBase(photo.src)}
+            data-title={photo.experienceTitle}
+            data-caption={photo.caption}
+            data-href={withBase(`/experience/${photo.experienceId}/`)}
+          >
+            <img
+              src={withBase(photo.src)}
+              alt={photo.alt}
+              class="w-full object-cover"
+              loading="lazy"
+            />
+            <figcaption class="p-4">
+              <p class="font-mono-meta text-xs" style="color: var(--text-muted);">
+                {catMap.get(photo.category)?.shortLabel || photo.category}{photo.date ? ` · ${photo.date}` : ''}
+              </p>
+              <p class="mt-1 text-sm font-semibold" style="color: var(--text-primary);">
+                {photo.experienceTitle}
+              </p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+
+    <!-- Lightbox Modal -->
+    <div
+      id="gallery-lightbox"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label="사진 확대 보기"
+      class="fixed inset-0 z-[110] flex items-center justify-center p-4"
+      style="background: rgba(5, 7, 11, 0.88); backdrop-filter: blur(8px);"
+    >
+      <div class="relative w-full max-w-4xl rounded-xl border p-4" style="background: var(--bg-surface); border-color: var(--border-strong);">
+        <div class="mb-3 flex items-center justify-between gap-4">
+          <p id="lb-title" class="text-sm font-semibold" style="color: var(--text-primary);"></p>
+          <div class="flex items-center gap-2">
+            <a id="lb-link" href="#" class="tag-chip">원본 기록</a>
+            <button type="button" id="lb-close" class="tag-chip cursor-pointer">닫기</button>
+          </div>
+        </div>
+        <img id="lb-img" src="" alt="" class="max-h-[72vh] w-full rounded-lg object-contain" />
+        <p id="lb-caption" class="mt-3 text-xs" style="color: var(--text-secondary);"></p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function initGallery() {
+      const items = document.querySelectorAll<HTMLElement>('.gal-item');
+      const btns = document.querySelectorAll<HTMLElement>('[data-gal-cat]');
+      const lb = document.getElementById('gallery-lightbox');
+      const lbImg = document.getElementById('lb-img') as HTMLImageElement | null;
+      const lbTitle = document.getElementById('lb-title');
+      const lbCaption = document.getElementById('lb-caption');
+      const lbLink = document.getElementById('lb-link') as HTMLAnchorElement | null;
+      const lbClose = document.getElementById('lb-close');
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.galCat || 'all';
+          btns.forEach((b) => (b.dataset.active = String(b === btn)));
+          items.forEach((it) => {
+            it.hidden = cat !== 'all' && it.dataset.category !== cat;
+          });
+        });
+      });
+
+      items.forEach((it) => {
+        it.addEventListener('click', () => {
+          if (!lb || !lbImg || !lbTitle || !lbCaption || !lbLink) return;
+          lbImg.src = it.dataset.src || '';
+          lbImg.alt = it.dataset.title || '';
+          lbTitle.textContent = it.dataset.title || '';
+          lbCaption.textContent = it.dataset.caption || '';
+          lbLink.href = it.dataset.href || '#';
+          lb.hidden = false;
+        });
+      });
+
+      if (lb && !lb.dataset.bound) {
+        lb.dataset.bound = '1';
+        lbClose?.addEventListener('click', () => (lb.hidden = true));
+        lb.addEventListener('click', (e) => {
+          if (e.target === lb) lb.hidden = true;
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !lb.hidden) lb.hidden = true;
+        });
+      }
+    }
+    document.addEventListener('astro:page-load', initGallery);
+  </script>
+</BaseLayout>

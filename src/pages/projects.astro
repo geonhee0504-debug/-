@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatPeriod, getPublicExperiences, withBase } from '../lib/archive';
+
+const projects = getPublicExperiences().filter((e) => e.category === 'projects');
+---
+
+<BaseLayout title="프로젝트">
+  <section class="studio-container py-12 md:py-16">
+    <div class="border-b pb-8" style="border-color: var(--border-subtle);">
+      <p class="font-mono-meta text-xs" style="color: var(--accent);">Case Studies</p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-5xl">프로젝트</h1>
+      <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+        개발·기획 프로젝트 사례 연구 ({projects.length}건)
+      </p>
+    </div>
+
+    {projects.length === 0 ? (
+      <div class="studio-panel mt-10 p-10 text-center">
+        <p class="text-base font-semibold" style="color: var(--text-primary);">등록 프로젝트 없음</p>
+        <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+          기록 관리 프로그램에서 카테고리 <code class="font-mono-meta">projects</code>로 등록 시 사례 연구 레이아웃 자동 반영
+        </p>
+      </div>
+    ) : (
+      <div class="mt-10 space-y-6">
+        {projects.map((item, idx) => (
+          <article class="studio-panel-interactive grid gap-6 p-6 md:grid-cols-12 md:p-8">
+            <div class="md:col-span-5">
+              {item.coverImage ? (
+                <img
+                  src={withBase(item.coverImage)}
+                  alt={item.title}
+                  class="h-60 w-full rounded-lg object-cover border"
+                  style="border-color: var(--border-subtle);"
+                  loading="lazy"
+                />
+              ) : (
+                <div
+                  class="flex h-60 w-full flex-col justify-between rounded-lg border p-5"
+                  style="border-color: var(--border-subtle); background: var(--bg-elevated);"
+                >
+                  <span class="font-mono-meta text-xs" style="color: var(--accent);">
+                    PROJECT #{String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <p class="font-mono-meta text-xs" style="color: var(--text-muted);">
+                      {formatPeriod(item.date, item.endDate)}
+                    </p>
+                    <p class="mt-1 text-lg font-bold" style="color: var(--text-primary);">{item.title}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div class="flex flex-col justify-between md:col-span-7">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono-meta" style="color: var(--text-muted);">
+                  <span>{formatPeriod(item.date, item.endDate)}</span>
+                  {item.role && <span>· {item.role}</span>}
+                  {item.organization && <span>· {item.organization}</span>}
+                </div>
+                <h2 class="mt-2 text-2xl font-bold" style="color: var(--text-primary);">
+                  <a href={withBase(`/experience/${item.id}/`)} class="hover:underline">
+                    {item.title}
+                  </a>
+                </h2>
+                <p class="mt-3 text-sm" style="color: var(--text-secondary);">{item.summary}</p>
+                {item.result && (
+                  <p class="mt-3 text-sm font-medium" style="color: var(--status-active);">
+                    결과: {item.result}
+                  </p>
+                )}
+              </div>
+
+              <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t pt-4" style="border-color: var(--border-subtle);">
+                <div class="flex flex-wrap gap-1.5">
+                  {item.tags.map((t) => (
+                    <span class="tag-chip">{t}</span>
+                  ))}
+                </div>
+                <a href={withBase(`/experience/${item.id}/`)} class="btn-secondary text-xs">
+                  사례 연구 상세
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>

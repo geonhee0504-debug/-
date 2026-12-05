@@ -1,0 +1,15 @@
+# Dependencies & Build
+node_modules/
+dist/
+.astro/
+
+# Private Records, Original Media & Local Backups (NEVER committed to public repo)
+private/
+
+# Environment & OS
+.env
+.env.*
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

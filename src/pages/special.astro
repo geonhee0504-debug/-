@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatPeriod, getPublicExperiences, withBase } from '../lib/archive';
+
+const special = getPublicExperiences().filter((e) => e.category === 'special');
+const awards = special.filter((e) => e.subcategory === '수상경력');
+const external = special.filter((e) => e.subcategory !== '수상경력');
+---
+
+<BaseLayout title="특별한 경험">
+  <section class="studio-container py-12 md:py-16">
+    <div class="border-b pb-8" style="border-color: var(--border-subtle);">
+      <p class="font-mono-meta text-xs" style="color: var(--accent);">Special Experiences</p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-5xl">특별한 경험</h1>
+      <p class="mt-2 text-sm" style="color: var(--text-secondary);">
+        수상, 대외활동, 멘토링, 해커톤, 수료 ({special.length}건)
+      </p>
+    </div>
+
+    <!-- Awards Spotlight Band -->
+    {awards.length > 0 && (
+      <section class="mt-10">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-xl font-bold">수상 경력</h2>
+          <span class="font-mono-meta text-xs" style="color: var(--text-muted);">{awards.length}건</span>
+        </div>
+        <div class="grid gap-4 md:grid-cols-3">
+          {awards.map((item) => (
+            <a
+              href={withBase(`/experience/${item.id}/`)}
+              class="studio-panel-interactive flex flex-col justify-between p-6"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span
+                    class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                    style="background: var(--status-active-soft); color: var(--status-active);"
+                  >
+                    {item.result || '수상'}
+                  </span>
+                  <span class="font-mono-meta text-xs" style="color: var(--text-muted);">
+                    {formatPeriod(item.date, item.endDate)}
+                  </span>
+                </div>
+                <h3 class="mt-4 text-lg font-bold" style="color: var(--text-primary);">{item.title}</h3>
+                <p class="mt-2 text-sm" style="color: var(--text-secondary);">{item.summary}</p>
+              </div>
+              <p class="mt-4 pt-3 border-t text-xs font-mono-meta" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                {item.organization || '상세 열람'}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- External & Mentoring Narrative Panels -->
+    <section class="mt-12">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-xl font-bold">대외활동 · 멘토링 · 수료</h2>
+        <span class="font-mono-meta text-xs" style="color: var(--text-muted);">{external.length}건</span>
+      </div>
+      <div class="space-y-4">
+        {external.map((item) => (
+          <a
+            href={withBase(`/experience/${item.id}/`)}
+            class="studio-panel-interactive grid gap-4 p-6 md:grid-cols-12 md:items-center"
+          >
+            <div class="md:col-span-3">
+              <p class="font-mono-meta text-xs" style="color: var(--text-muted);">
+                {formatPeriod(item.date, item.endDate)}
+              </p>
+              <p class="mt-1 text-sm font-medium" style="color: var(--accent);">
+                {item.organization || item.subcategory}
+              </p>
+            </div>
+            <div class="md:col-span-6">
+              <h3 class="text-lg font-semibold" style="color: var(--text-primary);">{item.title}</h3>
+              <p class="mt-1 text-sm" style="color: var(--text-secondary);">{item.summary}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 md:col-span-3 md:justify-end">
+              {item.role && <span class="tag-chip" data-active="true">{item.role}</span>}
+              {item.result && (
+                <span class="tag-chip" style="border-color: var(--status-active); color: var(--status-active);">
+                  {item.result}
+                </span>
+              )}
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </section>
+</BaseLayout>

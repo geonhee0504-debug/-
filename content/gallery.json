@@ -1,0 +1,136 @@
+{
+  "defaultBoardTone": "paper",
+  "defaultColumns": 2,
+  "headerLeft": "정건희",
+  "headerCenter": "Archive Gallery",
+  "boards": [
+    {
+      "id": "board-00-cover",
+      "template": "cover",
+      "number": "00",
+      "category": "all",
+      "titleTop": "Photo",
+      "titleMain": "Gallery",
+      "subtitle": "PERSONAL ARCHIVE LOOKBOOK",
+      "footerLeft": "geonhee0504-debug.github.io/-",
+      "photos": []
+    },
+    {
+      "id": "board-01-index",
+      "template": "index-strip",
+      "number": "01",
+      "category": "all",
+      "title": "목차",
+      "items": [
+        { "num": "01", "label": "수상", "sub": "교내 4건", "category": "special", "slot": "index-01", "src": "", "alt": "수상 대표 사진" },
+        { "num": "02", "label": "대외활동", "sub": "멘토·강사·수료", "category": "special", "slot": "index-02", "src": "", "alt": "대외활동 대표 사진" },
+        { "num": "03", "label": "교내·봉사", "sub": "학생회·66H", "category": "campus", "slot": "index-03", "src": "", "alt": "교내·봉사 대표 사진" },
+        { "num": "04", "label": "포럼·기타", "sub": "참관·대회", "category": "etc", "slot": "index-04", "src": "", "alt": "기타 활동 대표 사진" },
+        { "num": "05", "label": "여행·독서", "sub": "기록 예정", "category": "travel", "slot": "index-05", "src": "", "alt": "여행·독서 대표 사진" }
+      ]
+    },
+    {
+      "id": "board-02-sec-awards",
+      "template": "section-divider",
+      "number": "01",
+      "category": "special",
+      "title": "수상 · 대외활동",
+      "summaryLeft": "IAP 우수활동 경진대회 대상, 2026 RISE 공모전 장려상, 와이지안 독서 스토리텔링 입상",
+      "summaryRight": "2026 AI 동행 프로젝트 보조강사, AI 동행 해커톤 멘토, Microsoft × JUMP 멘토, Google Gemini Academy 수료",
+      "photos": []
+    },
+    {
+      "id": "board-03-split-feature",
+      "template": "split-feature",
+      "number": "01.1",
+      "category": "special",
+      "title": "AI 동행 · 멘토링",
+      "summary": "2026 AI 동행 프로젝트(피지컬 AI분과) 보조강사 및 해커톤(서울, 대전) 담당 멘토 현장 기록",
+      "caption": "대표 가로 사진 1장 (권장 비율 16:10)",
+      "experienceId": "exp-2026-ai-companion-physical-ta",
+      "photos": [
+        { "slot": "split-main", "src": "", "alt": "AI 동행 프로젝트 현장", "caption": "현장 대표 사진", "ratio": "16:10" }
+      ]
+    },
+    {
+      "id": "board-04-three-grid",
+      "template": "three-grid",
+      "number": "01.2",
+      "category": "special",
+      "title": "수상 · 수료",
+      "summary": "수상 상장 및 수료증, 행사 현장 3단 기록",
+      "photos": [
+        { "slot": "grid3-1", "src": "", "alt": "IAP 우수활동 경진대회 대상", "label": "IAP 대상", "caption": "교내 경진대회", "ratio": "4:3" },
+        { "slot": "grid3-2", "src": "", "alt": "2026 RISE 공모전 장려상", "label": "RISE 장려상", "caption": "Social Impact", "ratio": "4:3" },
+        { "slot": "grid3-3", "src": "", "alt": "Google Gemini Academy 수료", "label": "Gemini Academy", "caption": "수료 기록", "ratio": "4:3" }
+      ]
+    },
+    {
+      "id": "board-05-asymmetric-pair",
+      "template": "asymmetric-pair",
+      "number": "01.3",
+      "category": "special",
+      "title": "투어 · 멘토링",
+      "summary": "Microsoft × JUMP 찾아가는 AI 교육 프로그램 대학생 멘토, LG사이언스파크 디스커버리 투어 수료",
+      "photos": [
+        { "slot": "pair-tall", "src": "", "alt": "Microsoft × JUMP 멘토 활동", "caption": "세로 사진 (3:4)", "ratio": "3:4" },
+        { "slot": "pair-wide", "src": "", "alt": "LG사이언스파크 디스커버리 투어", "caption": "보조 사진 (4:3)", "ratio": "4:3" }
+      ]
+    },
+    {
+      "id": "board-06-sec-campus",
+      "template": "section-divider",
+      "number": "02",
+      "category": "campus",
+      "title": "교내 · 봉사",
+      "summaryLeft": "동국대학교 WISE캠퍼스 공과대학 학생회 홍보부장, 재학생 모교 방문단",
+      "summaryRight": "경주 벚꽃마라톤 대회 자원봉사, 형산강 환경정화 봉사활동, 용산특강 운영보조 서포터즈 (누적 66H)",
+      "photos": [
+        { "slot": "sec02-thumb", "src": "", "alt": "교내·봉사 대표 컷", "caption": "대표 컷 (16:9)", "ratio": "16:9" }
+      ]
+    },
+    {
+      "id": "board-07-vertical-meta",
+      "template": "vertical-meta",
+      "number": "02.1",
+      "category": "campus",
+      "title": "학생회 · 봉사 현장",
+      "summary": "동국대학교 WISE캠퍼스 공과대학 학생회 홍보부장 및 교내·지역 봉사활동 기록",
+      "meta": [
+        { "label": "소속", "value": "동국대 WISE 공과대학 학생회" },
+        { "label": "역할", "value": "홍보부장" },
+        { "label": "봉사", "value": "누적 66H" }
+      ],
+      "experienceId": "exp-engineering-council-pr",
+      "photos": [
+        { "slot": "vmeta-main", "src": "", "alt": "학생회·봉사 현장 사진", "caption": "대표 사진 (4:3)", "ratio": "4:3" }
+      ]
+    },
+    {
+      "id": "board-08-collage-sheet",
+      "template": "collage-sheet",
+      "number": "02.2",
+      "category": "etc",
+      "title": "포럼 · 대회 · 특강",
+      "summary": "SNU 그랜드퀘스트, Strong Korea Forum 2026, 핵테온 세종, SPAO 품평회, 2026 장원특강 기록",
+      "photos": [
+        { "slot": "collage-1", "src": "", "alt": "SNU 그랜드퀘스트 / Strong Korea Forum", "label": "포럼 참관", "ratio": "16:10" },
+        { "slot": "collage-2", "src": "", "alt": "핵테온 세종 국제 사이버보안경진대회", "label": "핵테온 세종", "ratio": "4:3" },
+        { "slot": "collage-3", "src": "", "alt": "SPAO 품평회 품평단", "label": "SPAO 품평단", "ratio": "16:9" },
+        { "slot": "collage-4", "src": "", "alt": "2026 장원특강(아모레퍼시픽)", "label": "2026 장원특강", "ratio": "16:9" }
+      ]
+    },
+    {
+      "id": "board-09-panoramic",
+      "template": "panoramic",
+      "number": "03",
+      "category": "travel",
+      "verticalLabel": "Archive Feature",
+      "title": "여행 · 대표 컷",
+      "summary": "대표 와이드 컷 또는 여행 사진 전용 파노라마 보드",
+      "photos": [
+        { "slot": "pano-main", "src": "", "alt": "파노라마 대표 사진", "caption": "와이드 대표 사진 (16:9)", "ratio": "16:9" }
+      ]
+    }
+  ]
+}

@@ -232,6 +232,77 @@ export function getAllGalleryPhotos(experiences: ExperienceRecord[]) {
   return photos;
 }
 
+export interface GalleryPhotoSlot {
+  slot?: string;
+  src: string;
+  alt: string;
+  label?: string;
+  caption?: string;
+  ratio?: string;
+}
+
+export interface GalleryIndexItem {
+  num: string;
+  label: string;
+  sub?: string;
+  category?: string;
+  slot?: string;
+  src: string;
+  alt: string;
+}
+
+export interface GalleryBoard {
+  id: string;
+  template:
+    | 'cover'
+    | 'index-strip'
+    | 'section-divider'
+    | 'split-feature'
+    | 'three-grid'
+    | 'asymmetric-pair'
+    | 'vertical-meta'
+    | 'collage-sheet'
+    | 'panoramic';
+  number: string;
+  category: string;
+  title?: string;
+  titleTop?: string;
+  titleMain?: string;
+  subtitle?: string;
+  footerLeft?: string;
+  verticalLabel?: string;
+  summary?: string;
+  summaryLeft?: string;
+  summaryRight?: string;
+  caption?: string;
+  experienceId?: string;
+  meta?: { label: string; value: string }[];
+  items?: GalleryIndexItem[];
+  photos?: GalleryPhotoSlot[];
+}
+
+export interface GalleryConfig {
+  defaultBoardTone: 'paper' | 'dark';
+  defaultColumns: 2 | 1;
+  headerLeft: string;
+  headerCenter: string;
+  boards: GalleryBoard[];
+}
+
+export function getGalleryConfig(): GalleryConfig {
+  const filePath = path.join(CONTENT_DIR, 'gallery.json');
+  if (!fs.existsSync(filePath)) {
+    return {
+      defaultBoardTone: 'paper',
+      defaultColumns: 2,
+      headerLeft: '정건희',
+      headerCenter: 'Archive Gallery',
+      boards: [],
+    };
+  }
+  return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as GalleryConfig;
+}
+
 export function formatPeriod(date: string, endDate?: string): string {
   if (!date) return '시기 미입력';
   if (endDate && endDate !== date) return `${date} ~ ${endDate}`;

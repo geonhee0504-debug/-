@@ -8,6 +8,7 @@ portfolio/
 │   ├── site.config.json      # 사이트 설정 및 네비게이션
 │   ├── profile.json          # 프로필 기본 정보
 │   ├── categories.json       # 카테고리 정의 (동적 확장 가능)
+│   ├── gallery.json          # 갤러리 에디토리얼 보드 룩북 템플릿 및 사진 슬롯
 │   └── experiences/          # 공개 경험 Markdown + YAML Frontmatter
 │       └── <id>.md
 ├── public/

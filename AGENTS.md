@@ -35,6 +35,7 @@
 - **경험 추가·수정**: `content/experiences/<id>.md` 편집 후 `npm run generate:data` 및 `npm run build`
 - **프로필 변경**: `content/profile.json` 편집
 - **새 카테고리 추가**: `content/categories.json`에 항목 추가 (자동으로 `/category/<id>/` 정적 페이지 및 아카이브 필터 생성)
+- **갤러리 사진 배치**: 공개 사진을 `public/media/gallery/`에 저장 후 `content/gallery.json`의 해당 슬롯 `src`에 `/media/gallery/<파일명>` 입력 (템플릿 9종: `cover`, `index-strip`, `section-divider`, `split-feature`, `three-grid`, `asymmetric-pair`, `vertical-meta`, `collage-sheet`, `panoramic`)
 - **전체 디자인 교체**: `src/styles/tokens.css`, `src/layouts/`, `src/components/` 수정 (`content/` 무변경)
 - **애니메이션 변경**: `src/animations/motion.ts` 수정
 - **로컬 관리 프로그램**: `manager/server.py` 및 `manager/index.html` (`관리프로그램_실행.bat`)
